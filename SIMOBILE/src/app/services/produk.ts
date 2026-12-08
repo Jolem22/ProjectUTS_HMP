@@ -24,20 +24,17 @@ export interface Produk {
 })
 export class ProdukService {
   public produks: Produk[] = [];
-  private productCollection = collection(db, 'product'); // sesuai nama collection di Firestore
-
+  private productCollection = collection(db, 'product');
   constructor() {
     this.listenProduks();
   }
 
-  // Real-time sync dari Firestore ke array this.produks
   listenProduks() {
     onSnapshot(this.productCollection, (snapshot) => {
       const data = snapshot.docs.map((d) => ({
         id: d.id,
         ...(d.data() as Omit<Produk, 'id'>),
       }));
-      // Update isi array tanpa mengganti referensinya agar ProdukPage tetap ter-update
       this.produks.splice(0, this.produks.length, ...data);
     });
   }
@@ -50,7 +47,6 @@ export class ProdukService {
     return this.produks.find((p) => p.id === id);
   }
 
-  // Fallback jika halaman detail/edit dibuka langsung sebelum snapshot selesai
   async fetchProdukById(id: string): Promise<Produk | undefined> {
     const local = this.getProdukById(id);
     if (local) return local;
