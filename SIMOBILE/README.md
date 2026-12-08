@@ -2,6 +2,70 @@
 
 Aplikasi manajemen toko berbasis mobile yang dibangun menggunakan **Ionic Framework** dan **Angular**. Aplikasi ini merupakan project untuk UTS (Ujian Tengah Semester) yang mensimulasikan pencatatan barang, keranjang belanja, dan riwayat transaksi.
 
+## Backend/API yang digunakan: Firebase Firestore REST
+
+Backend proyek ini adalah **Firebase Authentication + Cloud Firestore** yang sudah di-host oleh Firebase. Tidak ada server PHP, `json-server`, atau mock API lokal yang perlu dijalankan. Aplikasi Ionic mengirim request langsung ke endpoint REST Firestore. Untuk menjalankan proyek dengan backend yang tersedia, siapkan Firebase terlebih dahulu:
+
+1. Buka Firebase Console dan pilih project **`simobile-af864`**. Pastikan Cloud Firestore sudah dibuat pada database **`(default)`**. Jika memakai project Firebase lain, ganti nilai `firebase.apiKey`, `firebase.authDomain`, dan `firebase.projectId` (serta konfigurasi Firebase lainnya) di **kedua** file `src/environments/environment.ts` dan `src/environments/environment.prod.ts`. Tidak perlu mengubah URL API di service: URL dibangun dari `projectId`.
+2. Di **Authentication → Sign-in method**, aktifkan provider **Email/Password**. Di **Authentication → Users**, buat satu akun dengan email **`kasir@simobile.example.com`** dan password pilihan sendiri. Akun dibuat di Firebase Authentication, **bukan** di collection `user` Firestore. Tidak ada fitur register dalam aplikasi.
+3. Di **Firestore Database → Rules**, tempel isi file `firestore.rules`, lalu klik **Publish**. Rules mengizinkan email demo tersebut membaca/menulis collection `product` dan membaca/membuat collection `transaksi`. Bila mengganti email akun demo, sesuaikan juga email di `firestore.rules` dan domain email pada `src/app/services/auth.ts`.
+4. Gunakan collection **`product`** untuk produk. Collection **`transaksi`** akan dibuat ketika checkout pertama berhasil. Nama kedua collection tersebut digunakan langsung oleh service aplikasi.
+
+Kredensial login aplikasi:
+
+| Isian | Nilai |
+| --- | --- |
+| Username | `kasir` (dipetakan aplikasi menjadi `kasir@simobile.example.com`) |
+| Password | Password akun yang dibuat di Firebase Authentication; **tidak disimpan di repository** |
+
+Jangan memasukkan service account atau password ke file `environment`. Nilai `apiKey` pada konfigurasi frontend adalah konfigurasi Firebase Web App. Setelah login, aplikasi mengambil Firebase ID token dan mengirimkannya sebagai header `Authorization: Bearer <token>` pada request REST.
+
+Produk dan transaksi diakses lewat Firestore REST API menggunakan Angular `HttpClient` dan ID token Firebase Authentication. URL dasarnya:
+
+```text
+https://firestore.googleapis.com/v1/projects/simobile-af864/databases/(default)/documents
+```
+
+Endpoint yang dipakai (path dihitung dari URL dasar di atas, kecuali `:commit` yang ditempel langsung setelah `documents`):
+
+| Proses | Method dan path |
+| --- | --- |
+| Daftar/tambah produk | `GET` / `POST` `/product` |
+| Detail/ubah/hapus produk | `GET` / `PATCH` / `DELETE` `/product/{id}` |
+| Riwayat/detail transaksi | `GET /transaksi`, `GET /transaksi/{id}` |
+| Checkout dan pengurangan stok atomik | `POST https://firestore.googleapis.com/v1/projects/simobile-af864/databases/(default)/documents:commit` |
+
+### JSON bersarang pada detail transaksi
+
+Endpoint `GET /transaksi/{id}` mengembalikan satu dokumen transaksi dengan `pelanggan` berupa map dan `items` berupa array map. Setiap item memuat `quantity` dan `produk` berupa map. Bentuk data setelah nilai REST Firestore (`mapValue`/`arrayValue`) dibaca oleh `TransaksiService` adalah:
+
+```json
+{
+  "id": "id-dokumen-transaksi",
+  "tanggal": "2026-12-08T13:00:00.000Z",
+  "total": 24000,
+  "pelanggan": { "nama": "Pelanggan Umum", "telepon": "" },
+  "items": [
+    {
+      "quantity": 2,
+      "produk": {
+        "id": "id-dokumen-produk",
+        "nama": "Ayam",
+        "kategori": "Makanan",
+        "harga_beli": 8000,
+        "harga_jual": 12000,
+        "stok": 12,
+        "gambar": ""
+      }
+    }
+  ]
+}
+```
+
+Model TypeScript `Pelanggan`, `ItemTransaksi`, dan `Transaksi` berada di `src/app/services/transaksi.ts`. Halaman detail mengambil data melalui `getTransaksiById(id).subscribe(...)` dan menampilkan `transaksi.pelanggan.nama` serta setiap `item.produk.nama` menggunakan `*ngFor`. Dokumen lama yang belum mempunyai `pelanggan` ditampilkan sebagai **Tidak dicatat**.
+
+Saat menguji, buka tab **Network** pada browser. Sesudah login, request ke `firestore.googleapis.com` harus mengembalikan respons berhasil. Tambah produk dan checkout, lalu refresh halaman untuk memastikan data tetap tersedia. Jika muncul `PERMISSION_DENIED`, periksa akun login dan aturan Firestore yang sudah dipublikasikan. Aplikasi membutuhkan koneksi untuk request REST; cache offline merupakan bagian tugas UAS yang terpisah.
+
 ---
 
 ## 🛠️ Persyaratan Sistem (Prerequisites)
@@ -23,9 +87,9 @@ Sebelum menjalankan project ini, pastikan Anda telah menginstal:
 1. Buka terminal atau command prompt.
 2. Arahkan ke direktori project SIMOBILE yang sudah diekstrak:
    ```bash
-   cd "C:\Users\ASUS\Documents\PROJECT UTS SMS 5\ProjectUTS_HMP\SIMOBILE"
+   cd "lokasi-folder-project/SIMOBILE"
    ```
-   *(Catatan: Sesuaikan kembali jika lokasi folder Anda berbeda)*
+   Ganti `lokasi-folder-project` dengan lokasi folder di komputer Anda.
 3. Jalankan perintah berikut untuk mengunduh semua library dan dependency yang dibutuhkan:
    ```bash
    npm install
@@ -35,13 +99,15 @@ Sebelum menjalankan project ini, pastikan Anda telah menginstal:
 
 ## ▶️ Cara Menjalankan Aplikasi
 
-Setelah proses instalasi (`npm install`) selesai, Anda dapat menjalankan aplikasi di browser lokal Anda dengan perintah:
+Setelah Firebase dikonfigurasi dan `npm install` selesai, jalankan aplikasi dari folder `SIMOBILE` dengan perintah:
 
 ```bash
 ionic serve
 ```
 
 Aplikasi akan memproses *build* dan otomatis terbuka di browser bawaan Anda (biasanya di `http://localhost:8100`). 
+
+Login dengan username `kasir` dan password akun Firebase Authentication yang dibuat pada langkah setup. Selama aplikasi berjalan, **tidak perlu menjalankan proses backend lokal**: REST API Firestore berjalan di Firebase dan membutuhkan koneksi internet. Jika tidak menggunakan Ionic CLI, `npm start` menjalankan Angular dev server (biasanya `http://localhost:4200`).
 
 > **💡 Tips Tampilan Mobile:** 
 > Agar terlihat seperti di HP, tekan **F12** di browser (Chrome/Edge) untuk membuka Developer Tools, lalu klik ikon **Toggle Device Toolbar** (atau tekan `Ctrl+Shift+M`).
@@ -71,21 +137,22 @@ Berikut adalah daftar fitur utama yang berjalan dengan baik pada aplikasi SIMOBI
 
 ### 4. 🛒 Sistem Keranjang Belanja (Cart)
 - Menampilkan daftar produk yang ingin dibeli beserta kalkulasi subtotal tiap produk.
+- Tombol `+` dan `−` mengubah jumlah barang dari minimal 1 sampai batas stok; menekan `−` saat jumlah 1 menampilkan konfirmasi hapus.
 - **Hitung Total Otomatis**: Total tagihan belanja dihitung secara dinamis.
 - **Hapus Item (Swipe-to-Delete)**: Fitur hapus item dari keranjang dengan gestur kekinian (geser item ke kiri untuk memunculkan tombol hapus).
 - **Konfirmasi Transaksi (Checkout)**: 
-  - Meng-generate ID Transaksi yang berurutan secara otomatis (contoh: `#007`, `#008`).
-  - Mengurangi stok produk di gudang (katalog) secara otomatis sesuai jumlah yang dibeli.
-  - Memindahkan data keranjang ke dalam riwayat transaksi secara permanen, lalu mengosongkan keranjang.
+  - Membuat ID dokumen transaksi unik di Firestore.
+  - Menyimpan transaksi dan mengurangi stok produk melalui satu commit REST atomik.
+  - Mengosongkan keranjang hanya setelah server mengonfirmasi transaksi berhasil.
 
 ### 5. 📋 Riwayat Transaksi
 - Menampilkan daftar riwayat transaksi (tanggal dan total belanja).
-- **Sinkronisasi Data Sempurna (Real-time)**: Data transaksi tersinkronisasi 100% dengan halaman Dashboard. Transaksi yang baru saja di-checkout di Keranjang akan langsung muncul seketika di halaman Transaksi maupun Dashboard tanpa perlu me-refresh aplikasi.
+- **Pembaruan Riwayat**: Halaman Transaksi dan Dashboard mengambil data terbaru dari REST API setiap kali dibuka.
 - **Detail Transaksi**: Pengguna dapat mengklik salah satu riwayat untuk melihat detail struk belanja (barang apa saja yang dibeli pada transaksi tersebut).
 
 ---
 
 ## 🏗️ Struktur & Teknologi Inti
-- **State Management**: Menggunakan pola Angular Services (`ProdukService`, `CartService`, `TransaksiService`) yang diinjeksi secara global (`providedIn: 'root'`) sebagai pusat kendali data (Single Source of Truth).
+- **Akses Data**: `ProdukService` dan `TransaksiService` mengonsumsi Firestore REST API melalui `HttpClient`, sedangkan `CartService` menampung keranjang sementara di perangkat.
 - **Lifecycle Management**: Penggunaan cermat perpaduan antara Angular Lifecycle (`ngOnInit`) dan Ionic Lifecycle (`ionViewWillEnter`, `ionViewDidEnter`) untuk mengatasi isu cache halaman (memastikan layar selalu memperbarui data saat berpindah tab).
 - **Data Reactivity**: Menerapkan pembaruan memori (*immutability* menggunakan Spread Operator `[...]`) untuk memancing deteksi perubahan (Change Detection) bawaan Angular agar tampilan selalu *up-to-date*.

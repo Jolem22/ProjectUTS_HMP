@@ -19,6 +19,10 @@ export class CartService {
   }
 
   addToCart(produk: Produk): boolean {
+    if (produk.stok < 1) {
+      return false;
+    }
+
     let existingItem: CartItem | undefined = undefined;
     for (let i = 0; i < this.cartItems.length; i++) {
       if (this.cartItems[i].produk.id === produk.id) {
@@ -28,6 +32,7 @@ export class CartService {
     }
 
     if (existingItem) {
+      existingItem.produk = produk;
       if (existingItem.quantity < produk.stok) {
         existingItem.quantity += 1;
         return true;
@@ -38,6 +43,28 @@ export class CartService {
       this.cartItems.push({ produk: produk, quantity: 1 });
       return true;
     }
+  }
+
+  perbaruiProduk(item: CartItem, produk: Produk) {
+    if (this.cartItems.includes(item)) {
+      item.produk = produk;
+    }
+  }
+
+  tambahQuantity(item: CartItem): boolean {
+    if (!this.cartItems.includes(item) || item.quantity >= item.produk.stok) {
+      return false;
+    }
+    item.quantity += 1;
+    return true;
+  }
+
+  kurangQuantity(item: CartItem): boolean {
+    if (!this.cartItems.includes(item) || item.quantity <= 1) {
+      return false;
+    }
+    item.quantity -= 1;
+    return true;
   }
 
   getTotal(): number {

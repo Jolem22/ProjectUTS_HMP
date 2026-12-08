@@ -14,6 +14,10 @@
     </ion-toolbar>
   </ion-header>
 
+  <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+  <ion-text color="danger" *ngIf="errorMessage"><p>{{errorMessage}}</p></ion-text>
+  <ion-button *ngIf="errorMessage" (click)="muatDashboard()">Coba Lagi</ion-button>
+
   <ion-grid class="grid-ringkasan">
     <ion-row>
       <ion-col size="6">

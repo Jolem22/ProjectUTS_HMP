@@ -1,0 +1,23 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isKasir() {
+      return request.auth != null
+        && request.auth.token.email == 'kasir@simobile.example.com';
+    }
+
+    match /product/{productId} {
+      allow read: if isKasir();
+      allow create, update: if isKasir()
+        && request.resource.data.stok is int
+        && request.resource.data.stok >= 0;
+      allow delete: if isKasir();
+    }
+
+    match /transaksi/{transaksiId} {
+      allow read, create: if isKasir();
+      allow update, delete: if false;
+    }
+  }
+}

@@ -13,4 +13,6 @@
       <ion-title size="large">Logout</ion-title>
     </ion-toolbar>
   </ion-header>
+  <ion-button expand="block" (click)="logout()" [disabled]="loading">Keluar dari akun</ion-button>
+  <ion-text color="danger" *ngIf="errorMessage"><p>{{errorMessage}}</p></ion-text>
 </ion-content>

@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { ProdukService, Produk } from '../services/produk';
+import { pesanErrorApi } from '../services/api-error';
 
 @Component({
   selector: 'app-produk',
@@ -7,16 +8,35 @@ import { ProdukService, Produk } from '../services/produk';
   styleUrls: ['./produk.page.scss'],
   standalone: false,
 })
-export class ProdukPage implements OnInit {
+export class ProdukPage {
   produks: Produk[] = [];
+  loading = false;
+  errorMessage = '';
   searchQuery: string = '';
 
   gambarDefault: string = 'https://ubaya.cloud/no_image.jpg';
 
-  constructor(private produkService: ProdukService) { }
+  constructor(private produkService: ProdukService, private cdr: ChangeDetectorRef) { }
 
-  ngOnInit() {
-    this.produks = this.produkService.getProduks();
+  ionViewWillEnter() {
+    this.muatProduk();
+  }
+
+  muatProduk() {
+    this.loading = true;
+    this.errorMessage = '';
+    this.produkService.getProduks().subscribe({
+      next: data => {
+        this.produks = data;
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.errorMessage = pesanErrorApi(error, 'memuat produk', 'Produk');
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   selectedCategory: string = 'Semua';

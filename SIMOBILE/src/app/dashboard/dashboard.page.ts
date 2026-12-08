@@ -1,6 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { ProdukService, Produk } from '../services/produk';
 import { TransaksiService, Transaksi } from '../services/transaksi';
+import { pesanErrorApi } from '../services/api-error';
 
 interface ProdukTerlaris {
   nama: string;
@@ -14,36 +16,47 @@ interface ProdukTerlaris {
   standalone: false,
 })
 
-export class DashboardPage implements OnInit {
+export class DashboardPage {
   produkTerlaris: ProdukTerlaris[] = [];
+  transaksiList: Transaksi[] = [];
+  loading = false;
+  errorMessage = '';
 
   constructor(
     private produkService: ProdukService,
-    private transaksiService: TransaksiService
+    private transaksiService: TransaksiService,
+    private cdr: ChangeDetectorRef,
   ) { }
 
-  ngOnInit() {
-    this.transaksiList = this.transaksiService.getRiwayat();
-    this.hitungProdukTerlaris();
-  }
-
-  transaksiList: Transaksi[] = [];
-
   ionViewWillEnter() {
-    this.transaksiList = this.transaksiService.getRiwayat();
-    this.hitungProdukTerlaris();
+    this.muatDashboard();
   }
 
-  ionViewDidEnter() {
-    this.transaksiList = this.transaksiService.getRiwayat();
-    this.hitungProdukTerlaris();
+  muatDashboard() {
+    this.loading = true;
+    this.errorMessage = '';
+    forkJoin({
+      produks: this.produkService.getProduks(),
+      transaksi: this.transaksiService.getRiwayat(),
+    }).subscribe({
+      next: data => {
+        this.transaksiList = data.transaksi;
+        this.hitungProdukTerlaris(data.produks, data.transaksi);
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.errorMessage = pesanErrorApi(error, 'memuat dashboard');
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 
-  hitungProdukTerlaris() {
+  hitungProdukTerlaris(produks: Produk[], riwayat: Transaksi[]) {
     const hasil: ProdukTerlaris[] = [];
-    const riwayat = this.transaksiService.getRiwayat();
 
-    for (const p of this.produkService.getProduks()) {
+    for (const p of produks) {
       let total = 0;
       for (const t of riwayat) {
         for (const item of t.items) {

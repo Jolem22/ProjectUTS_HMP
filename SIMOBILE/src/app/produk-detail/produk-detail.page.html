@@ -8,6 +8,8 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
+  <ion-spinner *ngIf="loading || deleting" name="crescent"></ion-spinner>
+  <ion-text color="danger" *ngIf="errorMessage"><p>{{errorMessage}}</p></ion-text>
   <div *ngIf="produk">
     <ion-card>
       <ion-img
@@ -34,6 +36,10 @@
       Tambah ke Keranjang
     </ion-button>
 
+    <ion-button color="danger" fill="outline" expand="block" (click)="hapusProduk()" [disabled]="deleting">
+      Hapus Produk
+    </ion-button>
+
     <ion-alert
       [isOpen]="isAlertOpen"
       (didDismiss)="isAlertOpen = false"
@@ -43,7 +49,7 @@
     ></ion-alert>
   </div>
 
-  <div *ngIf="!produk">
+  <div *ngIf="!produk && !loading && !errorMessage">
     <p>Produk tidak ditemukan.</p>
   </div>
 </ion-content>

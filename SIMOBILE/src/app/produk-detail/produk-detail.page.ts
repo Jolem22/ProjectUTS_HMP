@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ChangeDetectorRef, Component } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ProdukService, Produk } from '../services/produk';
 import { CartService } from '../services/cart';
 import { AnimationController } from '@ionic/angular';
@@ -10,8 +10,11 @@ import { AnimationController } from '@ionic/angular';
   styleUrls: ['./produk-detail.page.scss'],
   standalone: false,
 })
-export class ProdukDetailPage implements OnInit {
+export class ProdukDetailPage {
   produk: Produk | undefined;
+  loading = false;
+  errorMessage = '';
+  deleting = false;
   alertMessage = '';
   alertButtons = ['OK'];
   isAlertOpen = false;
@@ -20,13 +23,44 @@ export class ProdukDetailPage implements OnInit {
     private route: ActivatedRoute,
     private produkService: ProdukService,
     private cartService: CartService,
-    private animationCtrl: AnimationController
+    private animationCtrl: AnimationController,
+    private router: Router,
+    private cdr: ChangeDetectorRef,
   ) { }
 
-  ngOnInit() {
-    this.route.params.subscribe((params) => {
-      const id = params['id'];
-      this.produk = this.produkService.getProdukById(id);
+  ionViewWillEnter() {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) this.muatProduk(id);
+  }
+
+  muatProduk(id: string) {
+    this.loading = true;
+    this.errorMessage = '';
+    this.produkService.getProdukById(id).subscribe({
+      next: produk => {
+        this.produk = produk;
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.errorMessage = 'Gagal memuat detail produk.';
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  hapusProduk() {
+    if (!this.produk || !window.confirm(`Hapus produk ${this.produk.nama}?`)) return;
+    this.deleting = true;
+    this.errorMessage = '';
+    this.produkService.hapusProduk(this.produk.id).subscribe({
+      next: () => this.router.navigate(['/produk']),
+      error: () => {
+        this.errorMessage = 'Gagal menghapus produk. Silakan coba lagi.';
+        this.deleting = false;
+        this.cdr.markForCheck();
+      },
     });
   }
 

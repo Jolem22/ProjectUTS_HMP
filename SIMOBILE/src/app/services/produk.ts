@@ -1,13 +1,11 @@
 import { Injectable } from '@angular/core';
+import { map, Observable } from 'rxjs';
+import { FirestoreRestService } from './firestore-rest';
 import {
-  collection,
-  addDoc,
-  doc,
-  updateDoc,
-  getDoc,
-  onSnapshot,
-} from 'firebase/firestore';
-import { db } from './firebase';
+  FirestoreDocument,
+  fromFirestoreFields,
+  toFirestoreFields,
+} from './firestore-value';
 
 export interface Produk {
   id: string;
@@ -19,78 +17,42 @@ export interface Produk {
   gambar: string;
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+export type DataProduk = Omit<Produk, 'id'>;
+
+function bacaProduk(doc: FirestoreDocument): Produk {
+  const data = fromFirestoreFields(doc.fields ?? {});
+  return {
+    id: doc.name.split('/').pop() ?? '',
+    nama: String(data['nama'] ?? ''),
+    kategori: String(data['kategori'] ?? ''),
+    harga_beli: Number(data['harga_beli'] ?? 0),
+    harga_jual: Number(data['harga_jual'] ?? 0),
+    stok: Number(data['stok'] ?? 0),
+    gambar: String(data['gambar'] ?? ''),
+  };
+}
+
+@Injectable({ providedIn: 'root' })
 export class ProdukService {
-  public produks: Produk[] = [];
-  private productCollection = collection(db, 'product');
-  constructor() {
-    this.listenProduks();
+  constructor(private rest: FirestoreRestService) {}
+
+  getProduks(): Observable<Produk[]> {
+    return this.rest.list('product').pipe(map(docs => docs.map(bacaProduk)));
   }
 
-  listenProduks() {
-    onSnapshot(this.productCollection, (snapshot) => {
-      const data = snapshot.docs.map((d) => ({
-        id: d.id,
-        ...(d.data() as Omit<Produk, 'id'>),
-      }));
-      this.produks.splice(0, this.produks.length, ...data);
-    });
+  getProdukById(id: string): Observable<Produk> {
+    return this.rest.get('product', id).pipe(map(bacaProduk));
   }
 
-  getProduks(): Produk[] {
-    return this.produks;
+  tambahProduk(data: DataProduk): Observable<Produk> {
+    return this.rest.create('product', toFirestoreFields(data)).pipe(map(bacaProduk));
   }
 
-  getProdukById(id: string): Produk | undefined {
-    return this.produks.find((p) => p.id === id);
+  updateProduk(id: string, data: DataProduk): Observable<Produk> {
+    return this.rest.patch('product', id, toFirestoreFields(data)).pipe(map(bacaProduk));
   }
 
-  async fetchProdukById(id: string): Promise<Produk | undefined> {
-    const local = this.getProdukById(id);
-    if (local) return local;
-
-    const snap = await getDoc(doc(db, 'product', id));
-    if (!snap.exists()) return undefined;
-    return { id: snap.id, ...(snap.data() as Omit<Produk, 'id'>) };
-  }
-
-  async tambahProduk(
-    p_nama: string,
-    p_kategori: string,
-    p_harga_beli: number,
-    p_harga_jual: number,
-    p_stok: number,
-    p_gambar: string
-  ) {
-    await addDoc(this.productCollection, {
-      nama: p_nama,
-      kategori: p_kategori,
-      harga_beli: Number(p_harga_beli),
-      harga_jual: Number(p_harga_jual),
-      stok: Number(p_stok),
-      gambar: p_gambar,
-    });
-  }
-
-  async updateProduk(
-    p_id: string,
-    p_nama: string,
-    p_kategori: string,
-    p_harga_beli: number,
-    p_harga_jual: number,
-    p_stok: number,
-    p_gambar: string
-  ) {
-    const produkRef = doc(db, 'product', p_id);
-    await updateDoc(produkRef, {
-      nama: p_nama,
-      kategori: p_kategori,
-      harga_beli: Number(p_harga_beli),
-      harga_jual: Number(p_harga_jual),
-      stok: Number(p_stok),
-      gambar: p_gambar,
-    });
+  hapusProduk(id: string): Observable<void> {
+    return this.rest.delete('product', id);
   }
 }

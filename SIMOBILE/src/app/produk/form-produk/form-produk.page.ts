@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ProdukService } from '../../services/produk';
+import { DataProduk, ProdukService } from '../../services/produk';
 
 @Component({
   selector: 'app-form-produk',
@@ -8,7 +8,7 @@ import { ProdukService } from '../../services/produk';
   styleUrls: ['./form-produk.page.scss'],
   standalone: false,
 })
-export class FormProdukPage implements OnInit {
+export class FormProdukPage {
   new_nama: string = '';
   new_kategori: string = '';
   new_harga_beli: any = null;
@@ -20,6 +20,8 @@ export class FormProdukPage implements OnInit {
   modeEdit: boolean = false;
   idProduk: string = '';
   sudahCoba: boolean = false;
+  loading = false;
+  errorMessage = '';
 
 
   halamanProduk: string = '/produk';
@@ -32,27 +34,45 @@ export class FormProdukPage implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private produkService: ProdukService
+    private produkService: ProdukService,
+    private cdr: ChangeDetectorRef,
   ) { }
 
-  ngOnInit() {
-    this.route.params.subscribe(params => {
-      if (params['id']) {
-        const produk = this.produkService.getProdukById(params['id']);
-        if (produk) {
-          this.modeEdit = true;
-          this.idProduk = produk.id;
-          this.new_nama = produk.nama;
-          this.new_kategori = produk.kategori;
-          this.new_harga_beli = produk.harga_beli;
-          this.new_harga_jual = produk.harga_jual;
-          this.new_stok = produk.stok;
-          this.new_gambar = produk.gambar;
-        } else {
-          this.router.navigate([this.halamanProduk]);
-        }
+  ionViewWillEnter() {
+      const id = this.route.snapshot.paramMap.get('id');
+      this.errorMessage = '';
+      if (id) {
+        this.loading = true;
+        this.produkService.getProdukById(id).subscribe({
+          next: produk => {
+            this.modeEdit = true;
+            this.idProduk = produk.id;
+            this.new_nama = produk.nama;
+            this.new_kategori = produk.kategori;
+            this.new_harga_beli = produk.harga_beli;
+            this.new_harga_jual = produk.harga_jual;
+            this.new_stok = produk.stok;
+            this.new_gambar = produk.gambar;
+            this.loading = false;
+            this.cdr.markForCheck();
+          },
+          error: () => {
+            this.errorMessage = 'Gagal memuat produk untuk diedit.';
+            this.loading = false;
+            this.cdr.markForCheck();
+          },
+        });
+      } else {
+        this.modeEdit = false;
+        this.idProduk = '';
+        this.new_nama = '';
+        this.new_kategori = '';
+        this.new_harga_beli = null;
+        this.new_harga_jual = null;
+        this.new_stok = null;
+        this.new_gambar = '';
+        this.sudahCoba = false;
       }
-    });
   }
 
   errNama(): string {
@@ -117,24 +137,26 @@ export class FormProdukPage implements OnInit {
       return;
     }
 
-    if (this.modeEdit) {
-      this.produkService.updateProduk(this.idProduk, this.new_nama, this.new_kategori,
-        this.new_harga_beli, this.new_harga_jual, this.new_stok, this.new_gambar);
-    } else {
-      this.produkService.tambahProduk(this.new_nama, this.new_kategori,
-        this.new_harga_beli, this.new_harga_jual, this.new_stok, this.new_gambar);
-
-        this.new_nama = '';
-        this.new_kategori = '';
-        this.new_harga_beli = null;
-        this.new_harga_jual = null;
-        this.new_stok = null;
-        this.new_gambar = '';
-        this.sudahCoba = false;
-    }
-
-    this.router.navigate([this.halamanProduk]);
-
-
+    const data: DataProduk = {
+      nama: this.new_nama,
+      kategori: this.new_kategori,
+      harga_beli: Number(this.new_harga_beli),
+      harga_jual: Number(this.new_harga_jual),
+      stok: Number(this.new_stok),
+      gambar: this.new_gambar,
+    };
+    this.loading = true;
+    this.errorMessage = '';
+    const request = this.modeEdit
+      ? this.produkService.updateProduk(this.idProduk, data)
+      : this.produkService.tambahProduk(data);
+    request.subscribe({
+      next: () => this.router.navigate([this.halamanProduk]),
+      error: () => {
+        this.errorMessage = 'Gagal menyimpan produk. Periksa koneksi lalu coba lagi.';
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 }

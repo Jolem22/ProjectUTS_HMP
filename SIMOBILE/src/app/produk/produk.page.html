@@ -19,6 +19,10 @@
     </ion-toolbar>
   </ion-header>
 
+  <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+  <ion-text color="danger" *ngIf="errorMessage"><p>{{errorMessage}}</p></ion-text>
+  <ion-button *ngIf="errorMessage" (click)="muatProduk()">Coba Lagi</ion-button>
+
   <ion-searchbar [(ngModel)]="searchQuery" placeholder="Cari nama barang..."></ion-searchbar>
 
   <ion-item>

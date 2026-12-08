@@ -1,5 +1,29 @@
 <ion-app>
-  <ion-menu auto-hide="true" contentId="main-content">
+  <ion-content *ngIf="!authReady" class="ion-padding ion-text-center">
+    <ion-spinner></ion-spinner>
+    <p>Memeriksa sesi login...</p>
+  </ion-content>
+
+  <ion-content *ngIf="authReady && !isAuthenticated" class="ion-padding">
+    <ion-card>
+      <ion-card-header><ion-card-title>Login SIMOBILE</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-input label="Username" labelPlacement="floating" [(ngModel)]="username"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Password" labelPlacement="floating" type="password" [(ngModel)]="password"></ion-input>
+        </ion-item>
+        <ion-text color="danger" *ngIf="errorMessage"><p>{{errorMessage}}</p></ion-text>
+        <ion-button expand="block" (click)="login()" [disabled]="loading || !username || !password">
+          <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+          <span *ngIf="!loading">Login</span>
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </ion-content>
+
+  <ion-menu *ngIf="isAuthenticated" auto-hide="true" contentId="main-content">
     <ion-header>
       <ion-toolbar>
         <ion-title>Menu List</ion-title>
@@ -28,8 +52,8 @@
       </ion-list>
     </ion-content>
   </ion-menu>
-  <ion-router-outlet id="main-content"></ion-router-outlet>
-  <ion-tabs>
+  <ion-router-outlet *ngIf="isAuthenticated" id="main-content"></ion-router-outlet>
+  <ion-tabs *ngIf="isAuthenticated">
     <ion-tab-bar slot="bottom">
       <ion-tab-button tab="dashboard">
         <ion-icon name="home"></ion-icon>

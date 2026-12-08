@@ -8,9 +8,14 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
+  <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+  <ion-text color="danger" *ngIf="errorMessage"><p>{{errorMessage}}</p></ion-text>
+  <ion-button *ngIf="errorMessage" (click)="muatTransaksi()">Coba Lagi</ion-button>
   <div *ngIf="transaksi">
     <h2>ID: {{transaksi.id}}</h2>
     <p>Tanggal: {{transaksi.tanggal}}</p>
+    <p><strong>Pelanggan:</strong> {{transaksi.pelanggan.nama}}</p>
+    <p *ngIf="transaksi.pelanggan.telepon"><strong>Telepon:</strong> {{transaksi.pelanggan.telepon}}</p>
     <p><strong>Total: Rp {{transaksi.total}}</strong></p>
 
     <ion-list>
@@ -29,7 +34,7 @@
     </ion-list>
   </div>
 
-  <div *ngIf="!transaksi">
+  <div *ngIf="!transaksi && !loading && !errorMessage">
     <p>Transaksi tidak ditemukan.</p>
   </div>
 </ion-content>

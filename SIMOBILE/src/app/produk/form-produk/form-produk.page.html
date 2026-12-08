@@ -8,6 +8,8 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
+  <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+  <ion-text color="danger" *ngIf="errorMessage"><p>{{errorMessage}}</p></ion-text>
   <ion-list lines="full">
 
     <ion-item>
@@ -75,15 +77,8 @@
 
   </ion-list>
 
-  <ion-button id="btnSimpan" expand="block" (click)="simpan()">
+  <ion-button id="btnSimpan" expand="block" (click)="simpan()" [disabled]="loading">
     <ion-icon name="save-outline" slot="start"></ion-icon>
     Simpan
   </ion-button>
-  <ion-alert
-    trigger="btnSimpan"
-    header="Add Product"
-    message="Data Successfully stored"
-    [buttons]="alertButtons"
-    *ngIf="sudahCoba"
-  ></ion-alert>
 </ion-content>
