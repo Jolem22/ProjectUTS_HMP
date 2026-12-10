@@ -150,9 +150,15 @@ Berikut adalah daftar fitur utama yang berjalan dengan baik pada aplikasi SIMOBI
 - **Pembaruan Riwayat**: Halaman Transaksi dan Dashboard mengambil data terbaru dari REST API setiap kali dibuka.
 - **Detail Transaksi**: Pengguna dapat mengklik salah satu riwayat untuk melihat detail struk belanja (barang apa saja yang dibeli pada transaksi tersebut).
 
+### 6. 💾 Local Storage (Preferensi & Keranjang)
+- **Isi Keranjang Tersimpan**: `CartService` menulis keranjang ke `localStorage` dengan key `app_cart` setiap kali isi berubah (tambah/kurang jumlah, hapus item, checkout). Saat aplikasi dibuka lagi, keranjang dibaca ulang di constructor sehingga tidak hilang walau browser ditutup.
+- **Preferensi Tema Gelap**: Pilihan tema disimpan di `localStorage` dengan key `app_dark_mode` (`"true"` / `"false"`). `AppComponent` membaca key ini saat start sehingga tema langsung aktif, dan `PengaturanPage` menyimpannya setiap kali `ion-toggle` diubah.
+- Data disimpan sebagai string JSON (`JSON.stringify` / `JSON.parse`), mengikuti pola Local Storage pada materi Week 10. Bila isi `app_cart` rusak, key tersebut dihapus dan keranjang dimulai kosong.
+
 ---
 
 ## 🏗️ Struktur & Teknologi Inti
 - **Akses Data**: `ProdukService` dan `TransaksiService` mengonsumsi Firestore REST API melalui `HttpClient`, sedangkan `CartService` menampung keranjang sementara di perangkat.
+- **Local Storage**: `CartService` dan `PengaturanPage` memakai API `localStorage` browser untuk menyimpan keranjang dan preferensi tema.
 - **Lifecycle Management**: Penggunaan cermat perpaduan antara Angular Lifecycle (`ngOnInit`) dan Ionic Lifecycle (`ionViewWillEnter`, `ionViewDidEnter`) untuk mengatasi isu cache halaman (memastikan layar selalu memperbarui data saat berpindah tab).
 - **Data Reactivity**: Menerapkan pembaruan memori (*immutability* menggunakan Spread Operator `[...]`) untuk memancing deteksi perubahan (Change Detection) bawaan Angular agar tampilan selalu *up-to-date*.

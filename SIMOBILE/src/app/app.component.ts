@@ -18,6 +18,7 @@ export class AppComponent implements OnDestroy {
   private unsubscribe: Unsubscribe;
 
   constructor(private authService: AuthService, private cdr: ChangeDetectorRef) {
+    document.body.classList.toggle('dark', (localStorage.getItem('app_dark_mode') ?? '') === 'true');
     this.unsubscribe = onAuthStateChanged(this.authService.auth, user => {
       this.isAuthenticated = !!user;
       this.authReady = true;

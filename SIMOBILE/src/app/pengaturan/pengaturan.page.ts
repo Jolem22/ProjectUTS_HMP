@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-pengaturan',
@@ -6,16 +6,16 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./pengaturan.page.scss'],
   standalone: false,
 })
-export class PengaturanPage implements OnInit {
+export class PengaturanPage {
   isDarkMode: boolean = false;
 
-  constructor() { }
-
-  ngOnInit() {
-    this.isDarkMode = document.body.classList.contains('dark');
+  constructor() {
+    this.isDarkMode = (localStorage.getItem('app_dark_mode') ?? '') === 'true';
+    document.body.classList.toggle('dark', this.isDarkMode);
   }
 
   toggleDarkMode() {
+    localStorage.setItem('app_dark_mode', String(this.isDarkMode));
     document.body.classList.toggle('dark', this.isDarkMode);
   }
 }

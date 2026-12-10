@@ -6,13 +6,25 @@ export interface CartItem {
   quantity: number;
 }
 
+const CART_KEY = 'app_cart';
+
 @Injectable({
   providedIn: 'root'
 })
 export class CartService {
   private cartItems: CartItem[] = [];
 
-  constructor() { }
+  constructor() {
+    const storedValue = localStorage.getItem(CART_KEY);
+    const retrievedObject = storedValue ? JSON.parse(storedValue) : null;
+    if (Array.isArray(retrievedObject)) {
+      this.cartItems = retrievedObject;
+    }
+  }
+
+  private simpan() {
+    localStorage.setItem(CART_KEY, JSON.stringify(this.cartItems));
+  }
 
   getCartItems(): CartItem[] {
     return this.cartItems;
@@ -35,12 +47,14 @@ export class CartService {
       existingItem.produk = produk;
       if (existingItem.quantity < produk.stok) {
         existingItem.quantity += 1;
+        this.simpan();
         return true;
       } else {
         return false;
       }
     } else {
       this.cartItems.push({ produk: produk, quantity: 1 });
+      this.simpan();
       return true;
     }
   }
@@ -48,6 +62,7 @@ export class CartService {
   perbaruiProduk(item: CartItem, produk: Produk) {
     if (this.cartItems.includes(item)) {
       item.produk = produk;
+      this.simpan();
     }
   }
 
@@ -56,6 +71,7 @@ export class CartService {
       return false;
     }
     item.quantity += 1;
+    this.simpan();
     return true;
   }
 
@@ -64,6 +80,7 @@ export class CartService {
       return false;
     }
     item.quantity -= 1;
+    this.simpan();
     return true;
   }
 
@@ -77,9 +94,11 @@ export class CartService {
 
   clearCart() {
     this.cartItems.length = 0;
+    this.simpan();
   }
 
   removeItem(index: number) {
     this.cartItems.splice(index, 1);
+    this.simpan();
   }
 }
