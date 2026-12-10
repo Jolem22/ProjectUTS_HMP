@@ -17,6 +17,10 @@ export class ProdukDetailPage {
   deleting = false;
   alertMessage = '';
   alertButtons = ['OK'];
+  alertHapusButtons = [
+    { text: 'Batal', role: 'cancel' },
+    { text: 'Hapus', role: 'destructive', handler: () => this.hapusProduk() },
+  ];
   isAlertOpen = false;
 
   constructor(
@@ -51,7 +55,7 @@ export class ProdukDetailPage {
   }
 
   hapusProduk() {
-    if (!this.produk || !window.confirm(`Hapus produk ${this.produk.nama}?`)) return;
+    if (!this.produk) return;
     this.deleting = true;
     this.errorMessage = '';
     this.produkService.hapusProduk(this.produk.id).subscribe({

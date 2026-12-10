@@ -36,9 +36,15 @@
       Tambah ke Keranjang
     </ion-button>
 
-    <ion-button color="danger" fill="outline" expand="block" (click)="hapusProduk()" [disabled]="deleting">
+    <ion-button id="btn-hapus" color="danger" fill="outline" expand="block" [disabled]="deleting">
       Hapus Produk
     </ion-button>
+    <ion-alert
+      trigger="btn-hapus"
+      header="Hapus Produk"
+      [message]="'Hapus produk ' + produk.nama + '?'"
+      [buttons]="alertHapusButtons"
+    ></ion-alert>
 
     <ion-alert
       [isOpen]="isAlertOpen"

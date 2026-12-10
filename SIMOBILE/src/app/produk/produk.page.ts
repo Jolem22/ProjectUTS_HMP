@@ -40,6 +40,7 @@ export class ProdukPage {
   }
 
   selectedCategory: string = 'Semua';
+  daftarKategori: string[] = ['Semua', 'Sembako', 'Makanan', 'Minuman', 'Mandi'];
 
   filteredProduks() {
     return this.produks.filter((p) => {
