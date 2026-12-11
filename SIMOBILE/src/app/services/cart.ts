@@ -8,22 +8,71 @@ export interface CartItem {
 
 const CART_KEY = 'app_cart';
 
+function itemValid(item: unknown): item is CartItem {
+  if (typeof item !== 'object' || item === null) return false;
+  const raw = item as Record<string, unknown>;
+  const jumlah = raw['quantity'];
+  const produk = raw['produk'];
+  if (typeof jumlah !== 'number' || !Number.isInteger(jumlah) || jumlah < 1) return false;
+  if (typeof produk !== 'object' || produk === null || Array.isArray(produk)) return false;
+  const p = produk as Record<string, unknown>;
+  return typeof p['id'] === 'string' && p['id'] !== ''
+    && typeof p['nama'] === 'string' && p['nama'] !== ''
+    && typeof p['harga_jual'] === 'number' && Number.isFinite(p['harga_jual'])
+    && typeof p['stok'] === 'number' && Number.isFinite(p['stok']);
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class CartService {
   private cartItems: CartItem[] = [];
+  dataDariCache: boolean = false;
 
   constructor() {
     const storedValue = localStorage.getItem(CART_KEY);
-    const retrievedObject = storedValue ? JSON.parse(storedValue) : null;
-    if (Array.isArray(retrievedObject)) {
-      this.cartItems = retrievedObject;
+    if (!storedValue) {
+      return;
+    }
+    try {
+      const retrievedObject = JSON.parse(storedValue);
+      if (Array.isArray(retrievedObject)) {
+        this.cartItems = retrievedObject.filter(itemValid);
+        this.dataDariCache = this.cartItems.length > 0;
+      }
+    } catch {
+      localStorage.removeItem(CART_KEY);
+      this.cartItems = [];
     }
   }
 
   private simpan() {
     localStorage.setItem(CART_KEY, JSON.stringify(this.cartItems));
+  }
+
+  perbaruiDariApi(produks: Produk[]) {
+    for (let i = this.cartItems.length - 1; i >= 0; i--) {
+      let terbaru: Produk | undefined = undefined;
+      for (const p of produks) {
+        if (p.id === this.cartItems[i].produk.id) {
+          terbaru = p;
+          break;
+        }
+      }
+      if (!terbaru) {
+        this.cartItems.splice(i, 1);
+        continue;
+      }
+      this.cartItems[i].produk = terbaru;
+      if (this.cartItems[i].quantity > terbaru.stok) {
+        this.cartItems[i].quantity = terbaru.stok;
+        if (this.cartItems[i].quantity < 1) {
+          this.cartItems.splice(i, 1);
+        }
+      }
+    }
+    this.dataDariCache = false;
+    this.simpan();
   }
 
   getCartItems(): CartItem[] {

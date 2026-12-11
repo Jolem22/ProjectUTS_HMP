@@ -54,4 +54,38 @@ describe('CartService', () => {
     expect(service.getCartItems()[0].produk.id).toBe('d');
     expect(JSON.parse(localStorage.getItem('app_cart')!).length).toBe(1);
   });
+
+  it('JSON rusak di localStorage dihapus dan keranjang mulai kosong', () => {
+    localStorage.setItem('app_cart', '{bukan json');
+    const serviceBaru = new CartService();
+    expect(serviceBaru.getCartItems().length).toBe(0);
+    expect(localStorage.getItem('app_cart')).toBeNull();
+  });
+
+  it('item dengan bentuk tidak valid dibuang saat memuat', () => {
+    localStorage.setItem('app_cart', JSON.stringify([
+      { produk: { id: 'x', nama: 'X', harga_jual: 1000, stok: 2 }, quantity: 1 },
+      { produk: { id: 'y' }, quantity: 1 },
+      { quantity: 0 },
+      'bukan item',
+    ]));
+    const serviceBaru = new CartService();
+    expect(serviceBaru.getCartItems().length).toBe(1);
+    expect(serviceBaru.getCartItems()[0].produk.id).toBe('x');
+    expect(serviceBaru.dataDariCache).toBe(true);
+  });
+
+  it('perbaruiDariApi menyegarkan harga dan memotong jumlah melebihi stok', () => {
+    service.addToCart(sampleProduk('a', 5));
+    service.addToCart(sampleProduk('a', 5));
+    service.addToCart(sampleProduk('b', 5));
+    service.perbaruiDariApi([
+      { ...sampleProduk('a', 1), harga_jual: 9999 },
+    ]);
+    const items = service.getCartItems();
+    expect(items.length).toBe(1);
+    expect(items[0].produk.harga_jual).toBe(9999);
+    expect(items[0].quantity).toBe(1);
+    expect(service.dataDariCache).toBe(false);
+  });
 });

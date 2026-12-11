@@ -11,6 +11,9 @@
   <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
   <ion-text color="danger" *ngIf="errorMessage"><p>{{errorMessage}}</p></ion-text>
   <ion-text color="success" *ngIf="successMessage"><p>{{successMessage}}</p></ion-text>
+  <ion-button *ngIf="errorMessage" expand="block" fill="outline" (click)="segarkanKeranjang()">
+    Coba Lagi
+  </ion-button>
   <ion-header collapse="condense">
     <ion-toolbar>
       <ion-title size="large">Keranjang</ion-title>

@@ -58,4 +58,7 @@
   <div *ngIf="!produk && !loading && !errorMessage">
     <p>Produk tidak ditemukan.</p>
   </div>
+  <ion-button *ngIf="errorMessage" expand="block" fill="outline" (click)="muatUlang()">
+    Coba Lagi
+  </ion-button>
 </ion-content>

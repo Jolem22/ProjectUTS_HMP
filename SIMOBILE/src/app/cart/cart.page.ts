@@ -31,6 +31,28 @@ export class CartPage {
     private cdr: ChangeDetectorRef,
   ) { }
 
+  ionViewWillEnter() {
+    if (this.cartService.dataDariCache) {
+      this.segarkanKeranjang();
+    }
+  }
+
+  segarkanKeranjang() {
+    this.loading = true;
+    this.produkService.getProduks().subscribe({
+      next: produks => {
+        this.cartService.perbaruiDariApi(produks);
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.errorMessage = pesanErrorApi(error, 'memperbarui isi keranjang', 'Produk');
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
   get cartItems(): CartItem[] {
     return this.cartService.getCartItems();
   }

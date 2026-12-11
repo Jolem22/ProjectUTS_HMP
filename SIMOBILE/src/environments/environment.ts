@@ -13,5 +13,3 @@ export const environment = {
     appId: "1:84031323116:web:2c51812896536e71c89ec9"
   }
 };
-
-// import 'zone.js/plugins/zone-error';  // Included with Angular CLI.

@@ -49,10 +49,10 @@
       <p class="pesan-error">{{errHargaJual()}}</p>
     </ion-text>
 
-    <ion-item *ngIf="new_harga_beli > 0 && new_harga_jual > 0">
+    <ion-item *ngIf="untung() !== null">
       <ion-label>Untung per barang</ion-label>
-      <ion-badge slot="end" [color]="new_harga_jual - new_harga_beli >= 0 ? 'success' : 'danger'">
-        Rp {{new_harga_jual - new_harga_beli}}
+      <ion-badge slot="end" [color]="untung()! >= 0 ? 'success' : 'danger'">
+        Rp {{untung()}}
       </ion-badge>
     </ion-item>
 
@@ -77,8 +77,12 @@
 
   </ion-list>
 
-  <ion-button id="btnSimpan" expand="block" (click)="simpan()" [disabled]="loading">
+  <ion-button id="btnSimpan" expand="block" (click)="simpan()"
+    [disabled]="loading || (modeEdit && !produkSiap)">
     <ion-icon name="save-outline" slot="start"></ion-icon>
     Simpan
+  </ion-button>
+  <ion-button *ngIf="errorMessage" expand="block" fill="outline" (click)="ionViewWillEnter()">
+    Coba Lagi
   </ion-button>
 </ion-content>

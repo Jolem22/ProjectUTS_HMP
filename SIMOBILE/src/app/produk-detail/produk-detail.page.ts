@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProdukService, Produk } from '../services/produk';
 import { CartService } from '../services/cart';
+import { pesanErrorApi } from '../services/api-error';
 import { AnimationController } from '@ionic/angular';
 
 @Component({
@@ -22,6 +23,7 @@ export class ProdukDetailPage {
     { text: 'Hapus', role: 'destructive', handler: () => this.hapusProduk() },
   ];
   isAlertOpen = false;
+  idProduk: string = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -37,17 +39,27 @@ export class ProdukDetailPage {
     if (id) this.muatProduk(id);
   }
 
+  muatUlang() {
+    if (this.idProduk) this.muatProduk(this.idProduk);
+  }
+
   muatProduk(id: string) {
     this.loading = true;
     this.errorMessage = '';
+    this.produk = undefined;
+    this.idProduk = id;
     this.produkService.getProdukById(id).subscribe({
       next: produk => {
-        this.produk = produk;
+        this.produk = produk.id === id ? produk : undefined;
+        if (!this.produk) {
+          this.errorMessage = 'Produk tidak ditemukan di server.';
+        }
         this.loading = false;
         this.cdr.markForCheck();
       },
-      error: () => {
-        this.errorMessage = 'Gagal memuat detail produk.';
+      error: error => {
+        this.produk = undefined;
+        this.errorMessage = pesanErrorApi(error, 'memuat detail produk', 'Produk');
         this.loading = false;
         this.cdr.markForCheck();
       },
@@ -55,13 +67,16 @@ export class ProdukDetailPage {
   }
 
   hapusProduk() {
-    if (!this.produk) return;
+    if (!this.produk || this.deleting) return;
     this.deleting = true;
     this.errorMessage = '';
     this.produkService.hapusProduk(this.produk.id).subscribe({
       next: () => this.router.navigate(['/produk']),
-      error: () => {
-        this.errorMessage = 'Gagal menghapus produk. Silakan coba lagi.';
+      error: error => {
+        this.errorMessage = pesanErrorApi(
+          error, 'menghapus produk', 'Produk',
+          'Akses data ditolak. Periksa akun yang digunakan.',
+        );
         this.deleting = false;
         this.cdr.markForCheck();
       },

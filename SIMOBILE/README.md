@@ -1,4 +1,4 @@
-# 📱 SIMOBILE - Sistem Informasi Manajemen Toko
+# SIMOBILE - Sistem Informasi Manajemen Toko
 
 Aplikasi manajemen toko berbasis mobile yang dibangun menggunakan **Ionic Framework** dan **Angular**. Aplikasi ini merupakan project untuk UTS (Ujian Tengah Semester) yang mensimulasikan pencatatan barang, keranjang belanja, dan riwayat transaksi.
 
@@ -13,9 +13,9 @@ Backend proyek ini adalah **Firebase Authentication + Cloud Firestore** yang sud
 
 Kredensial login aplikasi:
 
-| Isian | Nilai |
-| --- | --- |
-| Username | `kasir` (dipetakan aplikasi menjadi `kasir@simobile.example.com`) |
+| Isian    | Nilai                                                                                  |
+| -------- | -------------------------------------------------------------------------------------- |
+| Username | `kasir` (dipetakan aplikasi menjadi `kasir@simobile.example.com`)                      |
 | Password | Password akun yang dibuat di Firebase Authentication; **tidak disimpan di repository** |
 
 Jangan memasukkan service account atau password ke file `environment`. Nilai `apiKey` pada konfigurasi frontend adalah konfigurasi Firebase Web App. Setelah login, aplikasi mengambil Firebase ID token dan mengirimkannya sebagai header `Authorization: Bearer <token>` pada request REST.
@@ -28,11 +28,11 @@ https://firestore.googleapis.com/v1/projects/simobile-af864/databases/(default)/
 
 Endpoint yang dipakai (path dihitung dari URL dasar di atas, kecuali `:commit` yang ditempel langsung setelah `documents`):
 
-| Proses | Method dan path |
-| --- | --- |
-| Daftar/tambah produk | `GET` / `POST` `/product` |
-| Detail/ubah/hapus produk | `GET` / `PATCH` / `DELETE` `/product/{id}` |
-| Riwayat/detail transaksi | `GET /transaksi`, `GET /transaksi/{id}` |
+| Proses                               | Method dan path                                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Daftar/tambah produk                 | `GET` / `POST` `/product`                                                                               |
+| Detail/ubah/hapus produk             | `GET` / `PATCH` / `DELETE` `/product/{id}`                                                              |
+| Riwayat/detail transaksi             | `GET /transaksi`, `GET /transaksi/{id}`                                                                 |
 | Checkout dan pengurangan stok atomik | `POST https://firestore.googleapis.com/v1/projects/simobile-af864/databases/(default)/documents:commit` |
 
 ### JSON bersarang pada detail transaksi
@@ -68,8 +68,10 @@ Saat menguji, buka tab **Network** pada browser. Sesudah login, request ke `fire
 
 ---
 
-## 🛠️ Persyaratan Sistem (Prerequisites)
+## Persyaratan Sistem (Prerequisites)
+
 Sebelum menjalankan project ini, pastikan Anda telah menginstal:
+
 1. **Node.js** (Versi LTS direkomendasikan) - [Download di sini](https://nodejs.org/)
 2. **Angular CLI** - Install secara global melalui terminal/command prompt:
    ```bash
@@ -82,7 +84,7 @@ Sebelum menjalankan project ini, pastikan Anda telah menginstal:
 
 ---
 
-## 🚀 Cara Instalasi
+## Cara Instalasi
 
 1. Buka terminal atau command prompt.
 2. Arahkan ke direktori project SIMOBILE yang sudah diekstrak:
@@ -97,7 +99,7 @@ Sebelum menjalankan project ini, pastikan Anda telah menginstal:
 
 ---
 
-## ▶️ Cara Menjalankan Aplikasi
+## Cara Menjalankan Aplikasi
 
 Setelah Firebase dikonfigurasi dan `npm install` selesai, jalankan aplikasi dari folder `SIMOBILE` dengan perintah:
 
@@ -105,60 +107,68 @@ Setelah Firebase dikonfigurasi dan `npm install` selesai, jalankan aplikasi dari
 ionic serve
 ```
 
-Aplikasi akan memproses *build* dan otomatis terbuka di browser bawaan Anda (biasanya di `http://localhost:8100`). 
+Aplikasi akan memproses _build_ dan otomatis terbuka di browser bawaan Anda (biasanya di `http://localhost:8100`).
 
 Login dengan username `kasir` dan password akun Firebase Authentication yang dibuat pada langkah setup. Selama aplikasi berjalan, **tidak perlu menjalankan proses backend lokal**: REST API Firestore berjalan di Firebase dan membutuhkan koneksi internet. Jika tidak menggunakan Ionic CLI, `npm start` menjalankan Angular dev server (biasanya `http://localhost:4200`).
 
-> **💡 Tips Tampilan Mobile:** 
+> **💡 Tips Tampilan Mobile:**
 > Agar terlihat seperti di HP, tekan **F12** di browser (Chrome/Edge) untuk membuka Developer Tools, lalu klik ikon **Toggle Device Toolbar** (atau tekan `Ctrl+Shift+M`).
 
 ---
 
-## ✨ Daftar Fitur yang Berhasil Diimplementasikan
+## Daftar Fitur yang Berhasil Diimplementasikan
 
 Berikut adalah daftar fitur utama yang berjalan dengan baik pada aplikasi SIMOBILE:
 
-### 1. 🏠 Dashboard Interaktif
+### 1. Dashboard Interaktif
+
 - **Ringkasan Transaksi Hari Ini**: Menampilkan semua riwayat transaksi yang terjadi secara real-time dalam bentuk akordeon (bisa di-klik untuk melihat detail item yang dibeli).
 - **Produk Terlaris**: Menampilkan peringkat produk berdasarkan total jumlah (quantity) yang terjual dari seluruh transaksi. Data ini otomatis dihitung dan diperbarui setiap kali ada transaksi baru.
 
-### 2. 📦 Manajemen Produk (Katalog)
+### 2. Manajemen Produk (Katalog)
+
 - **Daftar Produk**: Menampilkan katalog produk beserta foto, stok, dan harga jual. Jika stok habis (0), angka stok akan otomatis berwarna merah sebagai peringatan visual.
-- **Pencarian Cerdas (Search)**: Fitur pencarian produk berdasarkan nama secara *real-time* (hasil pencarian langsung muncul saat mengetik).
+- **Pencarian Cerdas (Search)**: Fitur pencarian produk berdasarkan nama secara _real-time_ (hasil pencarian langsung muncul saat mengetik).
 - **Filter Kategori**: Menyaring daftar produk berdasarkan kategori tertentu (Sembako, Makanan, Minuman, Mandi).
 - **Pencarian Ganda**: Filter kategori dan kolom pencarian nama dapat bekerja bersamaan.
 
-### 3. 🔍 Detail Produk & Interaksi
+### 3. Detail Produk & Interaksi
+
 - Menampilkan informasi lengkap produk (gambar ukuran besar, nama, harga beli, harga jual, dan sisa stok).
-- **Sistem Tambah ke Keranjang**: 
-  - Tombol akan otomatis non-aktif (*disabled*) dan tidak bisa ditekan jika stok habis.
+- **Sistem Tambah ke Keranjang**:
+  - Tombol akan otomatis non-aktif (_disabled_) dan tidak bisa ditekan jika stok habis.
   - Terdapat **Animasi** membesar (scale bounce) ketika tombol ditekan menggunakan `AnimationController` bawaan Ionic.
   - Dilengkapi validasi: Muncul notifikasi (Alert) sukses jika berhasil, atau notifikasi peringatan jika jumlah pembelian melebihi sisa stok yang ada.
 
-### 4. 🛒 Sistem Keranjang Belanja (Cart)
+### 4. Sistem Keranjang Belanja (Cart)
+
 - Menampilkan daftar produk yang ingin dibeli beserta kalkulasi subtotal tiap produk.
 - Tombol `+` dan `−` mengubah jumlah barang dari minimal 1 sampai batas stok; menekan `−` saat jumlah 1 menampilkan konfirmasi hapus.
 - **Hitung Total Otomatis**: Total tagihan belanja dihitung secara dinamis.
 - **Hapus Item (Swipe-to-Delete)**: Fitur hapus item dari keranjang dengan gestur kekinian (geser item ke kiri untuk memunculkan tombol hapus).
-- **Konfirmasi Transaksi (Checkout)**: 
+- **Konfirmasi Transaksi (Checkout)**:
   - Membuat ID dokumen transaksi unik di Firestore.
   - Menyimpan transaksi dan mengurangi stok produk melalui satu commit REST atomik.
   - Mengosongkan keranjang hanya setelah server mengonfirmasi transaksi berhasil.
 
-### 5. 📋 Riwayat Transaksi
+### 5. Riwayat Transaksi
+
 - Menampilkan daftar riwayat transaksi (tanggal dan total belanja).
 - **Pembaruan Riwayat**: Halaman Transaksi dan Dashboard mengambil data terbaru dari REST API setiap kali dibuka.
 - **Detail Transaksi**: Pengguna dapat mengklik salah satu riwayat untuk melihat detail struk belanja (barang apa saja yang dibeli pada transaksi tersebut).
 
-### 6. 💾 Local Storage (Preferensi & Keranjang)
+### 6. Local Storage (Preferensi & Keranjang)
+
 - **Isi Keranjang Tersimpan**: `CartService` menulis keranjang ke `localStorage` dengan key `app_cart` setiap kali isi berubah (tambah/kurang jumlah, hapus item, checkout). Saat aplikasi dibuka lagi, keranjang dibaca ulang di constructor sehingga tidak hilang walau browser ditutup.
 - **Preferensi Tema Gelap**: Pilihan tema disimpan di `localStorage` dengan key `app_dark_mode` (`"true"` / `"false"`). `AppComponent` membaca key ini saat start sehingga tema langsung aktif, dan `PengaturanPage` menyimpannya setiap kali `ion-toggle` diubah.
-- Data disimpan sebagai string JSON (`JSON.stringify` / `JSON.parse`), mengikuti pola Local Storage pada materi Week 10. Bila isi `app_cart` rusak, key tersebut dihapus dan keranjang dimulai kosong.
+- Data disimpan sebagai string JSON (`JSON.stringify` / `JSON.parse`), Bila isi `app_cart` rusak atau bukan array, key tersebut dihapus dan keranjang dimulai kosong. Item yang bentuknya tidak lengkap (tanpa `produk`, `quantity`, harga, atau stok) dibuang saat dimuat.
+- **Penyegaran dari API**: Karena data keranjang berasal dari Local Storage, harga/stok bisa sudah berubah di server. Saat halaman Keranjang dibuka dengan data hasil cache, `CartService.perbaruiDariApi()` mengambil daftar produk terbaru, memperbarui harga, memotong jumlah yang melebihi stok, dan membuang produk yang sudah dihapus. Pemeriksaan ulang tetap dilakukan sekali lagi sebelum checkout.
 
 ---
 
-## 🏗️ Struktur & Teknologi Inti
+## Struktur & Teknologi Inti
+
 - **Akses Data**: `ProdukService` dan `TransaksiService` mengonsumsi Firestore REST API melalui `HttpClient`, sedangkan `CartService` menampung keranjang sementara di perangkat.
 - **Local Storage**: `CartService` dan `PengaturanPage` memakai API `localStorage` browser untuk menyimpan keranjang dan preferensi tema.
 - **Lifecycle Management**: Penggunaan cermat perpaduan antara Angular Lifecycle (`ngOnInit`) dan Ionic Lifecycle (`ionViewWillEnter`, `ionViewDidEnter`) untuk mengatasi isu cache halaman (memastikan layar selalu memperbarui data saat berpindah tab).
-- **Data Reactivity**: Menerapkan pembaruan memori (*immutability* menggunakan Spread Operator `[...]`) untuk memancing deteksi perubahan (Change Detection) bawaan Angular agar tampilan selalu *up-to-date*.
+- **Data Reactivity**: Menerapkan pembaruan memori (_immutability_ menggunakan Spread Operator `[...]`) untuk memancing deteksi perubahan (Change Detection) bawaan Angular agar tampilan selalu _up-to-date_.
