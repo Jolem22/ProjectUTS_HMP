@@ -20,6 +20,7 @@ export class FormProdukPage {
   modeEdit: boolean = false;
   idProduk: string = '';
   produkSiap: boolean = false;
+  gagalMemuat: boolean = false;
   sudahCoba: boolean = false;
   loading = false;
   errorMessage = '';
@@ -53,11 +54,13 @@ export class FormProdukPage {
           this.new_stok = produk.stok;
           this.new_gambar = produk.gambar;
           this.produkSiap = true;
+          this.gagalMemuat = false;
           this.loading = false;
           this.cdr.markForCheck();
         },
         error: error => {
           this.errorMessage = pesanErrorApi(error, 'memuat produk untuk diedit', 'Produk');
+          this.gagalMemuat = true;
           this.loading = false;
           this.cdr.markForCheck();
         },
@@ -65,10 +68,15 @@ export class FormProdukPage {
     }
   }
 
+  muatUlang() {
+    this.ionViewWillEnter();
+  }
+
   bersihkanForm() {
     this.modeEdit = false;
     this.idProduk = '';
     this.produkSiap = false;
+    this.gagalMemuat = false;
     this.sudahCoba = false;
     this.loading = false;
     this.errorMessage = '';
@@ -85,14 +93,14 @@ export class FormProdukPage {
   }
 
   errNama(): string {
-    if (this.new_nama == '' && this.sudahCoba) {
+    if (this.new_nama.trim() === '' && this.sudahCoba) {
       return 'Nama barang wajib diisi.';
     }
     return '';
   }
 
   errKategori(): string {
-    if (this.new_kategori == '' && this.sudahCoba) {
+    if (this.new_kategori.trim() === '' && this.sudahCoba) {
       return 'Kategori wajib dipilih.';
     }
     return '';
@@ -158,19 +166,19 @@ export class FormProdukPage {
 
     this.sudahCoba = true;
 
-    if (this.errNama() != '' || this.errKategori() != '' ||
-      this.errHargaBeli() != '' || this.errHargaJual() != '' ||
-      this.errStok() != '') {
+    if (this.errNama() !== '' || this.errKategori() !== '' ||
+      this.errHargaBeli() !== '' || this.errHargaJual() !== '' ||
+      this.errStok() !== '') {
       return;
     }
 
     const data: DataProduk = {
-      nama: this.new_nama,
-      kategori: this.new_kategori,
+      nama: this.new_nama.trim(),
+      kategori: this.new_kategori.trim(),
       harga_beli: Number(this.new_harga_beli),
       harga_jual: Number(this.new_harga_jual),
       stok: Number(this.new_stok),
-      gambar: this.new_gambar,
+      gambar: this.new_gambar.trim(),
     };
     this.loading = true;
     this.errorMessage = '';

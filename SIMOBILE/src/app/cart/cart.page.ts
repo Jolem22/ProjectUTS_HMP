@@ -39,9 +39,11 @@ export class CartPage {
 
   segarkanKeranjang() {
     this.loading = true;
+    this.errorMessage = '';
     this.produkService.getProduks().subscribe({
       next: produks => {
         this.cartService.perbaruiDariApi(produks);
+        this.errorMessage = '';
         this.loading = false;
         this.cdr.markForCheck();
       },

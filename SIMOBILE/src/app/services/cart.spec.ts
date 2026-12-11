@@ -64,8 +64,9 @@ describe('CartService', () => {
 
   it('item dengan bentuk tidak valid dibuang saat memuat', () => {
     localStorage.setItem('app_cart', JSON.stringify([
-      { produk: { id: 'x', nama: 'X', harga_jual: 1000, stok: 2 }, quantity: 1 },
-      { produk: { id: 'y' }, quantity: 1 },
+      { produk: sampleProduk('x', 2), quantity: 1 },
+      { produk: { id: 'y', nama: 'Y', harga_jual: 1000, stok: 2 }, quantity: 1 },
+      { produk: { id: 'z' }, quantity: 1 },
       { quantity: 0 },
       'bukan item',
     ]));
@@ -73,6 +74,13 @@ describe('CartService', () => {
     expect(serviceBaru.getCartItems().length).toBe(1);
     expect(serviceBaru.getCartItems()[0].produk.id).toBe('x');
     expect(serviceBaru.dataDariCache).toBe(true);
+  });
+
+  it('JSON valid yang bukan array dibersihkan dari localStorage', () => {
+    localStorage.setItem('app_cart', JSON.stringify({ produk: 'x' }));
+    const serviceBaru = new CartService();
+    expect(serviceBaru.getCartItems().length).toBe(0);
+    expect(localStorage.getItem('app_cart')).toBeNull();
   });
 
   it('perbaruiDariApi menyegarkan harga dan memotong jumlah melebihi stok', () => {

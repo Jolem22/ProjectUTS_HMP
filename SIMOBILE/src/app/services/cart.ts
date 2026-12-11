@@ -18,8 +18,11 @@ function itemValid(item: unknown): item is CartItem {
   const p = produk as Record<string, unknown>;
   return typeof p['id'] === 'string' && p['id'] !== ''
     && typeof p['nama'] === 'string' && p['nama'] !== ''
+    && typeof p['kategori'] === 'string'
+    && typeof p['harga_beli'] === 'number' && Number.isFinite(p['harga_beli'])
     && typeof p['harga_jual'] === 'number' && Number.isFinite(p['harga_jual'])
-    && typeof p['stok'] === 'number' && Number.isFinite(p['stok']);
+    && typeof p['stok'] === 'number' && Number.isFinite(p['stok'])
+    && typeof p['gambar'] === 'string';
 }
 
 @Injectable({
@@ -39,6 +42,9 @@ export class CartService {
       if (Array.isArray(retrievedObject)) {
         this.cartItems = retrievedObject.filter(itemValid);
         this.dataDariCache = this.cartItems.length > 0;
+      } else {
+        localStorage.removeItem(CART_KEY);
+        this.cartItems = [];
       }
     } catch {
       localStorage.removeItem(CART_KEY);
