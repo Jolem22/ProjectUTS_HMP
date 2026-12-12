@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
 import { onAuthStateChanged, Unsubscribe } from 'firebase/auth';
 import { AuthService } from './services/auth';
+import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
 @Component({
   selector: 'app-root',
@@ -23,6 +24,7 @@ export class AppComponent implements OnDestroy {
       this.authReady = true;
       this.cdr.markForCheck();
     });
+    defineCustomElements(window);
   }
 
   async login() {
