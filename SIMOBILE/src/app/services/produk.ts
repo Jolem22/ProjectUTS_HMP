@@ -6,6 +6,7 @@ import {
   fromFirestoreFields,
   toFirestoreFields,
 } from './firestore-value';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 export interface Produk {
   id: string;
@@ -34,7 +35,8 @@ function bacaProduk(doc: FirestoreDocument): Produk {
 
 @Injectable({ providedIn: 'root' })
 export class ProdukService {
-  constructor(private rest: FirestoreRestService) {}
+  private uploadUrl = 'https://ubaya.fun/hybrid/160424188/upload_image.php';
+  constructor(private rest: FirestoreRestService, private http: HttpClient) {}
 
   getProduks(): Observable<Produk[]> {
     return this.rest.list('product').pipe(map(docs => docs.map(bacaProduk)));
@@ -54,5 +56,15 @@ export class ProdukService {
 
   hapusProduk(id: string): Observable<void> {
     return this.rest.delete('product', id);
+  }
+
+  uploadImage(p_name: string, p_base64: string): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams();
+    body.set('name', p_name);
+    body.set('base64', p_base64);
+    const urlEncodedData = body.toString();
+
+    return this.http.post(this.uploadUrl, urlEncodedData, { headers });
   }
 }
