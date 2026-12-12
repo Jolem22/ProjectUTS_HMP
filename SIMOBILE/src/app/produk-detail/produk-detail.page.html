@@ -1,0 +1,61 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/produk"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detail Produk</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-spinner *ngIf="loading || deleting" name="crescent"></ion-spinner>
+  <ion-text color="danger" *ngIf="errorMessage"><p>{{errorMessage}}</p></ion-text>
+  <div *ngIf="produk">
+    <ion-card>
+      <ion-img
+        [src]="produk.gambar || 'https://via.placeholder.com/400?text=No+Image'"
+      ></ion-img>
+      <ion-card-header>
+        <ion-card-title>{{ produk.nama }}</ion-card-title>
+        <ion-card-subtitle>{{ produk.kategori }}</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <p [ngStyle]="{'color': produk.stok === 0 ? 'red' : 'inherit'}"><strong>Stok:</strong> {{ produk.stok }}</p>
+        <p><strong>Harga Beli:</strong> Rp {{ produk.harga_beli }}</p>
+        <p><strong>Harga Jual:</strong> Rp {{ produk.harga_jual }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-button
+      id="btn-tambah"
+      expand="block"
+      [disabled]="produk.stok === 0"
+      (click)="tambahKeKeranjang(produk)"
+    >
+      Tambah ke Keranjang
+    </ion-button>
+
+    <ion-button id="btn-hapus" color="danger" fill="outline" expand="block" [disabled]="deleting">
+      Hapus Produk
+    </ion-button>
+    <ion-alert
+      trigger="btn-hapus"
+      header="Hapus Produk"
+      [message]="'Hapus produk ' + produk.nama + '?'"
+      [buttons]="alertHapusButtons"
+    ></ion-alert>
+
+    <ion-alert
+      [isOpen]="isAlertOpen"
+      (didDismiss)="isAlertOpen = false"
+      header="Keranjang"
+      [message]="alertMessage"
+      [buttons]="alertButtons"
+    ></ion-alert>
+  </div>
+
+  <div *ngIf="!produk && !loading && !errorMessage">
+    <p>Produk tidak ditemukan.</p>
+  </div>
+</ion-content>

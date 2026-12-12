@@ -3,14 +3,15 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-  production: false
+  production: false,
+  firebase: {
+    apiKey: "AIzaSyBLixdefsLzTZMH6VMHpgSFU_5y-gVO15U",
+    authDomain: "simobile-af864.firebaseapp.com",
+    projectId: "simobile-af864",
+    storageBucket: "simobile-af864.firebasestorage.app",
+    messagingSenderId: "84031323116",
+    appId: "1:84031323116:web:2c51812896536e71c89ec9"
+  }
 };
 
-/*
- * For easier debugging in development mode, you can import the following file
- * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
- *
- * This import should be commented out in production mode because it will have a negative impact
- * on performance if an error is thrown.
- */
 // import 'zone.js/plugins/zone-error';  // Included with Angular CLI.
