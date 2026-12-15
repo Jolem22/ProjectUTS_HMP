@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { ProdukService, Produk } from '../services/produk';
 import { pesanErrorApi } from '../services/api-error';
 import { DexieService } from '../services/dexie';
@@ -9,7 +9,7 @@ import { DexieService } from '../services/dexie';
   styleUrls: ['./produk.page.scss'],
   standalone: false,
 })
-export class ProdukPage {
+export class ProdukPage implements OnInit, OnDestroy {
   produks: Produk[] = [];
   loading = false;
   errorMessage = '';
@@ -45,6 +45,11 @@ export class ProdukPage {
     window.addEventListener('offline', this.offlineListener);
   }
 
+  ngOnDestroy() {
+    window.removeEventListener('online', this.onlineListener);
+    window.removeEventListener('offline', this.offlineListener);
+  }
+
   async muatProduk(autoSync = false) {
     this.loading = true;
     this.errorMessage = '';
@@ -54,34 +59,48 @@ export class ProdukPage {
       this.produkService.getProduks().subscribe({
         next: async data => {
           this.produks = data;
-          await this.dexieService.simpanCacheProduk(data);
-          this.loading = false;
-          this.cdr.markForCheck();
-
-          if (autoSync) {
-            alert('Koneksi kembali normal. Data katalog produk telah disinkronkan.');
+          try {
+            await this.dexieService.simpanCacheProduk(data);
+            if (autoSync) {
+              alert('Koneksi kembali normal. Data katalog produk telah disinkronkan.');
+            }
+          } catch {
+            this.errorMessage = 'Produk berhasil dimuat, tetapi cache offline gagal disimpan.';
+          } finally {
+            this.loading = false;
+            this.cdr.markForCheck();
           }
         },
         error: async error => {
           this.isOffline = true;
-          const cached = await this.dexieService.ambilCacheProduk();
-          if (cached.length > 0) {
-            this.produks = cached;
-          } else {
-            this.errorMessage = pesanErrorApi(error, 'memuat produk', 'Produk');
+          try {
+            const cached = await this.dexieService.ambilCacheProduk();
+            if (cached.length > 0) {
+              this.produks = cached;
+            } else {
+              this.errorMessage = pesanErrorApi(error, 'memuat produk', 'Produk');
+            }
+          } catch {
+            this.errorMessage = 'Gagal memuat produk dari server dan cache offline.';
+          } finally {
+            this.loading = false;
+            this.cdr.markForCheck();
           }
-          this.loading = false;
-          this.cdr.markForCheck();
         },
       });
     } else {
       this.isOffline = true;
-      this.produks = await this.dexieService.ambilCacheProduk();
-      if (this.produks.length === 0) {
-        this.errorMessage = 'Tidak ada koneksi internet dan belum ada data cache tersimpan.';
+      try {
+        this.produks = await this.dexieService.ambilCacheProduk();
+        if (this.produks.length === 0) {
+          this.errorMessage = 'Tidak ada koneksi internet dan belum ada data cache tersimpan.';
+        }
+      } catch {
+        this.errorMessage = 'Gagal membaca cache produk dari penyimpanan perangkat.';
+      } finally {
+        this.loading = false;
+        this.cdr.markForCheck();
       }
-      this.loading = false;
-      this.cdr.markForCheck();
     }
   }
 

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { AnimationController } from '@ionic/angular';
 
 @Component({
@@ -7,14 +7,11 @@ import { AnimationController } from '@ionic/angular';
   styleUrls: ['./profil.page.scss'],
   standalone: false,
 })
-export class ProfilPage implements OnInit {
+export class ProfilPage {
 
   constructor(
     private animationCtrl: AnimationController
   ) { }
-
-  ngOnInit() {
-  }
 
   ionViewDidEnter() {
     this.fadeInAvatar();

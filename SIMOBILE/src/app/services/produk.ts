@@ -20,6 +20,12 @@ export interface Produk {
 
 export type DataProduk = Omit<Produk, 'id'>;
 
+export interface HasilUploadGambar {
+  result: string;
+  url?: string;
+  error?: string;
+}
+
 function bacaProduk(doc: FirestoreDocument): Produk {
   const data = fromFirestoreFields(doc.fields ?? {});
   return {
@@ -58,13 +64,13 @@ export class ProdukService {
     return this.rest.delete('product', id);
   }
 
-  uploadImage(p_name: string, p_base64: string): Observable<any> {
+  uploadImage(p_name: string, p_base64: string): Observable<HasilUploadGambar> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
     const body = new URLSearchParams();
     body.set('name', p_name);
     body.set('base64', p_base64);
     const urlEncodedData = body.toString();
 
-    return this.http.post(this.uploadUrl, urlEncodedData, { headers });
+    return this.http.post<HasilUploadGambar>(this.uploadUrl, urlEncodedData, { headers });
   }
 }

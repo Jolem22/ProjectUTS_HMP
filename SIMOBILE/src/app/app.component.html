@@ -3,13 +3,13 @@
     <img src="assets/splash.png" alt="SIMOBILE Logo" />
   </div>
 
-  <div class="offline-screen" *ngIf="!isOnline && !splashVisible">
+  <div class="offline-screen" *ngIf="!isOnline && !isAuthenticated && !splashVisible">
     <div class="offline-content">
       <ion-icon name="cloud-offline-outline"></ion-icon>
 
       <h1>Tidak Ada Koneksi</h1>
 
-      <p>Huaduh! Sepertinya perangkatmu sedang tidak terhubung ke internet.</p>
+      <p>Perangkat tidak terhubung ke internet. Hubungkan kembali untuk masuk ke aplikasi.</p>
 
       <ion-button (click)="checkConnection()" class="retry-button">
         Coba Lagi
@@ -17,14 +17,14 @@
     </div>
   </div>
 
-  <div *ngIf="isOnline">
+  <div *ngIf="isOnline || isAuthenticated">
     <ion-content *ngIf="!authReady" class="ion-padding ion-text-center">
       <ion-spinner></ion-spinner>
       <p>Memeriksa sesi login...</p>
     </ion-content>
 
     <ion-content
-      *ngIf="isOnline && authReady && !isAuthenticated"
+      *ngIf="authReady && !isAuthenticated"
       class="ion-padding"
       [fullscreen]="true"
     >
@@ -70,7 +70,7 @@
     <ion-menu *ngIf="isAuthenticated" auto-hide="true" contentId="main-content">
       <ion-header>
         <ion-toolbar>
-          <ion-title>Menu List</ion-title>
+          <ion-title>Daftar Menu</ion-title>
         </ion-toolbar>
       </ion-header>
       <ion-content class="ion-padding">
@@ -90,13 +90,13 @@
           <ion-menu-toggle>
             <ion-item routerLink="/location">
               <ion-icon name="location" slot="start"></ion-icon>
-              <ion-label>Location</ion-label>
+              <ion-label>Lokasi Cabang</ion-label>
             </ion-item>
           </ion-menu-toggle>
           <ion-menu-toggle>
             <ion-item routerLink="/logout">
               <ion-icon name="log-out-outline" slot="start"></ion-icon>
-              <ion-label>Logout</ion-label>
+              <ion-label>Keluar</ion-label>
             </ion-item>
           </ion-menu-toggle>
         </ion-list>
