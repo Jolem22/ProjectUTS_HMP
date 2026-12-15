@@ -54,6 +54,10 @@
   margin-bottom: 28px;
 }
 
+.offline-content ion-button + ion-button {
+  margin-top: 12px;
+}
+
 .offline-content ion-button {
   --background: #ffffff;
   --background-hover: #f0f3ff;
@@ -63,7 +67,8 @@
   --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   --padding-start: 20px;
   --padding-end: 20px;
-  
+
+  display: block;
   white-space: nowrap;
 
   width: 160px;

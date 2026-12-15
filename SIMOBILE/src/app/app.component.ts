@@ -1,4 +1,6 @@
 import { ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, Subscription } from 'rxjs';
 import { onAuthStateChanged, Unsubscribe } from 'firebase/auth';
 import { AuthService } from './services/auth';
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
@@ -18,9 +20,11 @@ export class AppComponent implements OnDestroy {
   errorMessage = '';
   isOnline = navigator.onLine;
   splashVisible = true;
+  currentUrl = '';
   private readonly splashStartTime = Date.now();
   private splashTimer?: ReturnType<typeof setTimeout>;
   private unsubscribe: Unsubscribe;
+  private routerSubscription: Subscription;
 
    private handleOnline = () => {
     this.isOnline = true;
@@ -36,12 +40,21 @@ export class AppComponent implements OnDestroy {
 
   constructor(
     private authService: AuthService,
+    private router: Router,
     private cdr: ChangeDetectorRef
   ) {
     document.body.classList.toggle(
       'dark',
       (localStorage.getItem('app_dark_mode') ?? '') === 'true'
     );
+
+    this.currentUrl = this.router.url;
+    this.routerSubscription = this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe((event) => {
+        this.currentUrl = (event as NavigationEnd).urlAfterRedirects;
+        this.cdr.markForCheck();
+      });
 
     window.addEventListener('online', this.handleOnline);
     window.addEventListener('offline', this.handleOffline);
@@ -71,6 +84,20 @@ export class AppComponent implements OnDestroy {
     this.cdr.markForCheck();
   }
 
+  tampilLayarOffline(): boolean {
+    if (this.splashVisible || this.isOnline) {
+      return false;
+    }
+    if (!this.isAuthenticated) {
+      return true;
+    }
+    return this.currentUrl.split('?')[0] !== '/produk';
+  }
+
+  bukaProduk() {
+    this.router.navigateByUrl('/produk');
+  }
+
   async login() {
     this.loading = true;
     this.errorMessage = '';
@@ -88,6 +115,7 @@ export class AppComponent implements OnDestroy {
   ngOnDestroy() {
     window.removeEventListener('online', this.handleOnline);
     window.removeEventListener('offline', this.handleOffline);
+    this.routerSubscription.unsubscribe();
     this.unsubscribe();
   }
 }

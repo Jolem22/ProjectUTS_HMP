@@ -3,21 +3,25 @@
     <img src="assets/splash.png" alt="SIMOBILE Logo" />
   </div>
 
-  <div class="offline-screen" *ngIf="!isOnline && !isAuthenticated && !splashVisible">
+  <div class="offline-screen" *ngIf="tampilLayarOffline()">
     <div class="offline-content">
       <ion-icon name="cloud-offline-outline"></ion-icon>
 
       <h1>Tidak Ada Koneksi</h1>
 
-      <p>Perangkat tidak terhubung ke internet. Hubungkan kembali untuk masuk ke aplikasi.</p>
+      <p>Perangkat tidak terhubung ke internet. Daftar produk terakhir tetap bisa dilihat dari penyimpanan lokal.</p>
 
       <ion-button (click)="checkConnection()" class="retry-button">
         Coba Lagi
       </ion-button>
+
+      <ion-button (click)="bukaProduk()" class="retry-button">
+        Buka Produk
+      </ion-button>
     </div>
   </div>
 
-  <div *ngIf="isOnline || isAuthenticated">
+  <div *ngIf="!tampilLayarOffline()">
     <ion-content *ngIf="!authReady" class="ion-padding ion-text-center">
       <ion-spinner></ion-spinner>
       <p>Memeriksa sesi login...</p>
