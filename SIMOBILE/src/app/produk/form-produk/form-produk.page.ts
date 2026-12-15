@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataProduk, ProdukService } from '../../services/produk';
 import { pesanErrorApi } from '../../services/api-error';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 
 @Component({
   selector: 'app-form-produk',
@@ -17,6 +18,9 @@ export class FormProdukPage {
   new_stok: number | null = null;
   new_gambar: string = '';
 
+  imageType: 'URL' | 'Camera' = 'URL';
+  base64: string = '';
+
   modeEdit: boolean = false;
   idProduk: string = '';
   produkSiap: boolean = false;
@@ -26,10 +30,8 @@ export class FormProdukPage {
   errorMessage = '';
 
   halamanProduk: string = '/produk';
-
   daftarKategori: string[] = ['Sembako', 'Makanan', 'Minuman', 'Mandi'];
-
-  gambarDefault: string = 'https://ubaya.cloud/no_image.jpg';
+  gambarDefault: string = 'https://ubaya.fun/no_image.jpg';
 
   constructor(
     private route: ActivatedRoute,
@@ -80,12 +82,37 @@ export class FormProdukPage {
     this.sudahCoba = false;
     this.loading = false;
     this.errorMessage = '';
+    this.base64 = '';
     this.new_nama = '';
     this.new_kategori = '';
     this.new_harga_beli = null;
     this.new_harga_jual = null;
     this.new_stok = null;
     this.new_gambar = '';
+  }
+
+  async ambilFoto() {
+    try {
+      const image = await Camera.getPhoto({
+        quality: 60,
+        resultType: CameraResultType.Base64,
+        source: CameraSource.Camera,
+      });
+
+      if (image?.base64String) {
+        this.base64 = 'data:image/png;base64,' + image.base64String;
+        this.errorMessage = '';
+        this.cdr.markForCheck();
+      }
+    } catch (error: any) {
+      const msg = String(error?.message ?? '');
+      if (msg.toLowerCase().includes('denied') || msg.toLowerCase().includes('permission')) {
+        this.errorMessage = 'Izin kamera ditolak. Aktifkan akses kamera di pengaturan browser/perangkat atau gunakan URL Gambar.';
+      } else if (!msg.toLowerCase().includes('cancel')) {
+        this.errorMessage = 'Gagal mengambil foto dari kamera: ' + msg;
+      }
+      this.cdr.markForCheck();
+    }
   }
 
   angkaValid(nilai: number | null): boolean {
@@ -172,6 +199,43 @@ export class FormProdukPage {
       return;
     }
 
+    this.loading = true;
+    this.errorMessage = '';
+
+    if (this.imageType === 'Camera' && this.base64) {
+      const cleanName = this.new_nama.replace(/[^a-zA-Z0-9]/g, '_') + '_' + Date.now();
+      const uploadedUrl = `https://ubaya.fun/hybrid/160424188/images/${cleanName}.png`;
+
+      this.produkService.uploadImage(cleanName, this.base64).subscribe({
+        next: res => {
+          if (res.result === 'success') {
+            this.new_gambar = uploadedUrl;
+            this.simpanDataFirestore();
+          } else {
+            this.errorMessage = 'Gagal mengunggah foto: ' + (res.error ?? 'Unknown error');
+            this.loading = false;
+            this.cdr.markForCheck();
+          }
+        },
+        error: () => {
+          this.errorMessage = 'Gagal terhubung ke server upload gambar.';
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
+      });
+      return;
+    }
+
+    if (this.imageType === 'Camera' && !this.base64 && !this.modeEdit) {
+      this.errorMessage = 'Silakan ambil foto produk terlebih dahulu.';
+      this.loading = false;
+      return;
+    }
+
+    this.simpanDataFirestore();
+  }
+
+  private simpanDataFirestore() {
     const data: DataProduk = {
       nama: this.new_nama.trim(),
       kategori: this.new_kategori.trim(),
@@ -180,11 +244,11 @@ export class FormProdukPage {
       stok: Number(this.new_stok),
       gambar: this.new_gambar.trim(),
     };
-    this.loading = true;
-    this.errorMessage = '';
+
     const request = this.modeEdit
       ? this.produkService.updateProduk(this.idProduk, data)
       : this.produkService.tambahProduk(data);
+
     request.subscribe({
       next: () => this.router.navigate([this.halamanProduk]),
       error: error => {
