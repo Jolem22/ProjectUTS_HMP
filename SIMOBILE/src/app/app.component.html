@@ -3,7 +3,7 @@
     <img src="assets/splash.png" alt="SIMOBILE Logo" />
   </div>
 
-  <div class="offline-screen" *ngIf="!isOnline && !splashVisible">
+  <div class="offline-screen" *ngIf="!isOnline && !splashVisible && !isAuthenticated">
     <div class="offline-content">
       <ion-icon name="cloud-offline-outline"></ion-icon>
 
@@ -11,55 +11,40 @@
 
       <p>Huaduh! Sepertinya perangkatmu sedang tidak terhubung ke internet.</p>
 
-      <ion-button (click)="checkConnection()" class="retry-button">
-        Coba Lagi
-      </ion-button>
+      <ion-button (click)="checkConnection()" class="retry-button">Coba Lagi</ion-button>
     </div>
   </div>
 
-  <div *ngIf="isOnline">
+  <ng-container *ngIf="isOnline || isAuthenticated">
     <ion-content *ngIf="!authReady" class="ion-padding ion-text-center">
       <ion-spinner></ion-spinner>
       <p>Memeriksa sesi login...</p>
     </ion-content>
 
-    <ion-content
-      *ngIf="isOnline && authReady && !isAuthenticated"
-      class="ion-padding"
-      [fullscreen]="true"
-    >
+    <ion-content *ngIf="isOnline && authReady && !isAuthenticated" class="ion-padding" [fullscreen]="true">
       <ion-card>
         <ion-card-header>
           <ion-card-title>Login SIMOBILE</ion-card-title>
         </ion-card-header>
 
         <ion-card-content>
+          <ion-text color="warning" *ngIf="isOffline">
+            <p>Anda sedang offline. Hubungkan ke internet untuk login pertama kali.</p>
+          </ion-text>
+
           <ion-item>
-            <ion-input
-              label="Username"
-              labelPlacement="floating"
-              [(ngModel)]="username"
-            ></ion-input>
+            <ion-input label="Username" labelPlacement="floating" [(ngModel)]="username"></ion-input>
           </ion-item>
 
           <ion-item>
-            <ion-input
-              label="Password"
-              labelPlacement="floating"
-              type="password"
-              [(ngModel)]="password"
-            ></ion-input>
+            <ion-input label="Password" labelPlacement="floating" type="password" [(ngModel)]="password"></ion-input>
           </ion-item>
 
           <ion-text color="danger" *ngIf="errorMessage">
             <p>{{ errorMessage }}</p>
           </ion-text>
 
-          <ion-button
-            expand="block"
-            (click)="login()"
-            [disabled]="loading || !username || !password"
-          >
+          <ion-button expand="block" (click)="login()" [disabled]="loading || !username || !password">
             <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
             <span *ngIf="!loading">Login</span>
           </ion-button>
@@ -102,10 +87,7 @@
         </ion-list>
       </ion-content>
     </ion-menu>
-    <ion-router-outlet
-      *ngIf="isAuthenticated"
-      id="main-content"
-    ></ion-router-outlet>
+    <ion-router-outlet *ngIf="isAuthenticated" id="main-content"></ion-router-outlet>
     <ion-tabs *ngIf="isAuthenticated">
       <ion-tab-bar slot="bottom">
         <ion-tab-button tab="dashboard">
@@ -126,5 +108,5 @@
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
-  </div>
+  </ng-container>
 </ion-app>

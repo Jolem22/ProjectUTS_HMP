@@ -22,6 +22,7 @@ export class LogoutPage implements OnInit {
     this.errorMessage = '';
     try {
       await this.authService.logout();
+      localStorage.removeItem('simobile_logged_in');
       await this.router.navigateByUrl('/dashboard');
     } catch {
       this.errorMessage = 'Logout gagal. Silakan coba lagi.';

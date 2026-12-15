@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { onAuthStateChanged, Unsubscribe } from 'firebase/auth';
 import { AuthService } from './services/auth';
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
@@ -9,7 +9,7 @@ import { defineCustomElements } from '@ionic/pwa-elements/loader';
   styleUrls: ['app.component.scss'],
   standalone: false,
 })
-export class AppComponent implements OnDestroy {
+export class AppComponent implements OnInit, OnDestroy {
   username = 'kasir';
   password = '';
   isAuthenticated = false;
@@ -17,19 +17,21 @@ export class AppComponent implements OnDestroy {
   loading = false;
   errorMessage = '';
   isOnline = navigator.onLine;
+  isOffline = !navigator.onLine;
   splashVisible = true;
   private readonly splashStartTime = Date.now();
   private splashTimer?: ReturnType<typeof setTimeout>;
   private unsubscribe: Unsubscribe;
-
-   private handleOnline = () => {
+  private handleOnline = () => {
     this.isOnline = true;
+    this.isOffline = false;
     this.cdr.detectChanges();
     console.log('Internet terhubung');
   };
 
   private handleOffline = () => {
     this.isOnline = false;
+    this.isOffline = true;
     this.cdr.detectChanges();
     console.log('Internet terputus');
   };
@@ -48,7 +50,17 @@ export class AppComponent implements OnDestroy {
 
     this.unsubscribe = onAuthStateChanged(this.authService.auth, (user) => {
       const firstAuthCheck = !this.authReady;
-      this.isAuthenticated = !!user;
+
+      if (user) {
+        this.isAuthenticated = true;
+        localStorage.setItem('simobile_logged_in', 'true');
+      } else if (!navigator.onLine && localStorage.getItem('simobile_logged_in') === 'true') {
+        this.isAuthenticated = true;
+      } else {
+        this.isAuthenticated = false;
+        localStorage.removeItem('simobile_logged_in');
+      }
+
       this.authReady = true;
 
       if (firstAuthCheck) {
@@ -79,6 +91,7 @@ export class AppComponent implements OnDestroy {
     this.errorMessage = '';
     try {
       await this.authService.login(this.username, this.password);
+      localStorage.setItem('simobile_logged_in', 'true');
       this.password = '';
     } catch {
       this.errorMessage = 'Login gagal. Periksa username dan password.';
@@ -86,6 +99,9 @@ export class AppComponent implements OnDestroy {
       this.loading = false;
       this.cdr.markForCheck();
     }
+  }
+
+  ngOnInit() {
   }
 
   ngOnDestroy() {
