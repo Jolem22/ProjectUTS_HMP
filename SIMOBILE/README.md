@@ -120,9 +120,9 @@ Login dengan username `kasir` dan password akun Firebase Authentication yang dib
 
 ---
 
-## Daftar Fitur yang Berhasil Diimplementasikan
+## Daftar Fitur
 
-Berikut adalah daftar fitur utama yang berjalan dengan baik pada aplikasi SIMOBILE:
+Berikut adalah daftar fitur utama pada aplikasi SIMOBILE:
 
 ### 1. Dashboard Interaktif
 
