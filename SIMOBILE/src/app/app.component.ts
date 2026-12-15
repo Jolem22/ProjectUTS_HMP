@@ -16,16 +16,62 @@ export class AppComponent implements OnDestroy {
   authReady = false;
   loading = false;
   errorMessage = '';
+  isOnline = navigator.onLine;
+  splashVisible = true;
+  private readonly splashStartTime = Date.now();
+  private splashTimer?: ReturnType<typeof setTimeout>;
   private unsubscribe: Unsubscribe;
 
-  constructor(private authService: AuthService, private cdr: ChangeDetectorRef) {
-    document.body.classList.toggle('dark', (localStorage.getItem('app_dark_mode') ?? '') === 'true');
-    this.unsubscribe = onAuthStateChanged(this.authService.auth, user => {
+   private handleOnline = () => {
+    this.isOnline = true;
+    this.cdr.detectChanges();
+    console.log('Internet terhubung');
+  };
+
+  private handleOffline = () => {
+    this.isOnline = false;
+    this.cdr.detectChanges();
+    console.log('Internet terputus');
+  };
+
+  constructor(
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef
+  ) {
+    document.body.classList.toggle(
+      'dark',
+      (localStorage.getItem('app_dark_mode') ?? '') === 'true'
+    );
+
+    window.addEventListener('online', this.handleOnline);
+    window.addEventListener('offline', this.handleOffline);
+
+    this.unsubscribe = onAuthStateChanged(this.authService.auth, (user) => {
+      const firstAuthCheck = !this.authReady;
       this.isAuthenticated = !!user;
       this.authReady = true;
+
+      if (firstAuthCheck) {
+        const elapsed = Date.now() - this.splashStartTime;
+        const remaining = Math.max(0, 1800 - elapsed);
+
+        this.splashTimer = setTimeout(() => {
+          this.splashVisible = false;
+          this.cdr.detectChanges();
+        }, remaining);
+      }
+
       this.cdr.markForCheck();
     });
     defineCustomElements(window);
+  }
+
+  checkConnection() {
+    this.isOnline = navigator.onLine;
+
+    if (this.isOnline) {
+      window.location.reload();
+    }
   }
 
   async login() {
@@ -43,6 +89,8 @@ export class AppComponent implements OnDestroy {
   }
 
   ngOnDestroy() {
+    window.removeEventListener('online', this.handleOnline);
+    window.removeEventListener('offline', this.handleOffline);
     this.unsubscribe();
   }
 }

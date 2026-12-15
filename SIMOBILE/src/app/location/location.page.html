@@ -1,0 +1,26 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>location</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">location</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-item>
+    <div id="map"></div>
+  </ion-item>
+
+  <ion-alert
+    [isOpen]="isAlertOpen"
+    [header]="judulToko"
+    [message]="informasiToko"
+    [buttons]="['OK']"
+    (didDismiss)="isAlertOpen = false"
+  >
+  </ion-alert>
+</ion-content>

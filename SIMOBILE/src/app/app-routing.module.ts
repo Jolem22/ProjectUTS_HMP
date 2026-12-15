@@ -74,7 +74,11 @@ const routes: Routes = [
       import('./produk/form-produk/form-produk.module').then(
         (m) => m.FormProdukPageModule,
       ),
+  },  {
+    path: 'location',
+    loadChildren: () => import('./location/location.module').then( m => m.LocationPageModule)
   },
+
 ];
 @NgModule({
   imports: [
