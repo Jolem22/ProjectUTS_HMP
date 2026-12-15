@@ -1,10 +1,10 @@
 # SIMOBILE - Sistem Informasi Manajemen Toko
 
-Aplikasi manajemen toko berbasis mobile yang dibangun menggunakan **Ionic Framework** dan **Angular**. Aplikasi ini merupakan project untuk UTS (Ujian Tengah Semester) yang mensimulasikan pencatatan barang, keranjang belanja, dan riwayat transaksi.
+Aplikasi manajemen toko berbasis mobile yang dibangun menggunakan **Ionic Framework** dan **Angular**. Proyek UTS ini dikembangkan untuk UAS dengan REST API, kamera, cache offline, PWA, dan peta cabang.
 
 ## Backend/API yang digunakan: Firebase Firestore REST
 
-Backend proyek ini adalah **Firebase Authentication + Cloud Firestore** yang sudah di-host oleh Firebase. Tidak ada server PHP, `json-server`, atau mock API lokal yang perlu dijalankan. Aplikasi Ionic mengirim request langsung ke endpoint REST Firestore. Untuk menjalankan proyek dengan backend yang tersedia, siapkan Firebase terlebih dahulu:
+Backend data produk dan transaksi adalah **Firebase Authentication + Cloud Firestore** yang sudah di-host oleh Firebase. Unggah foto kamera memakai layanan PHP terpisah yang dijelaskan di bawah. Tidak ada server lokal yang perlu dijalankan. Untuk menjalankan proyek, siapkan Firebase terlebih dahulu:
 
 1. Buka Firebase Console dan pilih project **`simobile-af864`**. Pastikan Cloud Firestore sudah dibuat pada database **`(default)`**. Jika memakai project Firebase lain, ganti nilai `firebase.apiKey`, `firebase.authDomain`, dan `firebase.projectId` (serta konfigurasi Firebase lainnya) di **kedua** file `src/environments/environment.ts` dan `src/environments/environment.prod.ts`. Tidak perlu mengubah URL API di service: URL dibangun dari `projectId`.
 2. Di **Authentication → Sign-in method**, aktifkan provider **Email/Password**. Di **Authentication → Users**, buat satu akun dengan email **`kasir@simobile.example.com`** dan password pilihan sendiri. Akun dibuat di Firebase Authentication, **bukan** di collection `user` Firestore. Tidak ada fitur register dalam aplikasi.
@@ -66,6 +66,10 @@ Model TypeScript `Pelanggan`, `ItemTransaksi`, dan `Transaksi` berada di `src/ap
 
 Saat menguji, buka tab **Network** pada browser. Sesudah login, request ke `firestore.googleapis.com` harus mengembalikan respons berhasil. Tambah produk dan checkout, lalu refresh halaman untuk memastikan data tetap tersedia. Jika muncul `PERMISSION_DENIED`, periksa akun login dan aturan Firestore yang sudah dipublikasikan. Aplikasi membutuhkan koneksi untuk request REST; cache offline merupakan bagian tugas UAS yang terpisah.
 
+### Layanan unggah foto kamera
+
+Form produk menggunakan Capacitor Camera API. Foto dikirim dengan `POST` ke `https://ubaya.fun/hybrid/160424188/upload_image.php` sebagai `application/x-www-form-urlencoded`, dengan field `name` (nama file tanpa ekstensi) dan `base64` (data URL foto). Layanan PHP ini berada di luar repository dan **harus aktif serta menerima request dari origin aplikasi** saat demo. Respons yang dipakai aplikasi adalah JSON `{ "result": "success", "url": "https://..." }`; jika `url` tidak diberikan, aplikasi memakai pola lama `https://ubaya.fun/hybrid/160424188/images/{name}.png`. Respons gagal dapat memakai `{ "result": "error", "error": "pesan" }`. Bila host, direktori gambar, atau format file di server berbeda, sesuaikan `uploadUrl` pada `src/app/services/produk.ts` dan URL hasil pada `src/app/produk/form-produk/form-produk.page.ts` sebelum demo. Akun untuk host unggah tidak disimpan di repository. Uji izin kamera ditolak, upload berhasil, dan gambar hasilnya bisa dibuka sebelum menyimpan produk.
+
 ---
 
 ## Persyaratan Sistem (Prerequisites)
@@ -116,13 +120,13 @@ Login dengan username `kasir` dan password akun Firebase Authentication yang dib
 
 ---
 
-## Daftar Fitur yang Berhasil Diimplementasikan
+## Daftar Fitur
 
-Berikut adalah daftar fitur utama yang berjalan dengan baik pada aplikasi SIMOBILE:
+Berikut adalah daftar fitur utama pada aplikasi SIMOBILE:
 
 ### 1. Dashboard Interaktif
 
-- **Ringkasan Transaksi Hari Ini**: Menampilkan semua riwayat transaksi yang terjadi secara real-time dalam bentuk akordeon (bisa di-klik untuk melihat detail item yang dibeli).
+- **Riwayat Transaksi**: Menampilkan seluruh riwayat transaksi dari API dalam bentuk akordeon (bisa di-klik untuk melihat detail item yang dibeli).
 - **Produk Terlaris**: Menampilkan peringkat produk berdasarkan total jumlah (quantity) yang terjual dari seluruh transaksi. Data ini otomatis dihitung dan diperbarui setiap kali ada transaksi baru.
 
 ### 2. Manajemen Produk (Katalog)
@@ -167,6 +171,16 @@ Berikut adalah daftar fitur utama yang berjalan dengan baik pada aplikasi SIMOBI
 ---
 
 ## Struktur & Teknologi Inti
+
+### Tambahan UAS dan cara menguji
+
+- **Kamera**: Pilih “Ambil Foto dari Kamera” pada form produk. Di browser, `@ionic/pwa-elements` menyediakan antarmuka kamera; di perangkat, Capacitor Camera meminta izin kamera. Penolakan izin menampilkan pesan dan pengguna bisa memakai URL gambar.
+- **Offline dengan IndexedDB**: Daftar produk yang berhasil dimuat online disimpan melalui Dexie. Setelah itu, buka Produk, putuskan internet, lalu buka ulang aplikasi pada perangkat/browser yang sama. Setelah sesi login yang tersimpan dipulihkan, katalog terakhir harus tetap terlihat. Saat koneksi kembali, halaman Produk mengambil data baru dari REST API. Tambah/ubah/hapus dan checkout memerlukan koneksi.
+- **PWA**: Jalankan `npm run build`, lalu sajikan folder `www` dari **HTTPS** (atau localhost untuk uji lokal). Periksa `manifest.webmanifest`, ikon, service worker, tombol Install di browser, splash aplikasi, dan layar fallback saat aplikasi dibuka offline tanpa sesi yang tersedia. Service worker tidak aktif pada `ionic serve` mode development.
+- **Peta**: Buka Lokasi Cabang. Dua marker Leaflet harus terlihat tanpa meminta izin geolokasi; klik masing-masing untuk melihat nama, alamat, dan jam operasional. Tile peta membutuhkan koneksi untuk pemuatan pertama.
+- **Pemeriksaan API**: Uji GET daftar/detail, POST/PATCH/DELETE produk, detail transaksi bersarang, dan checkout di tab Network. Setiap permintaan menampilkan loading serta pesan jika gagal. Aturan Firestore dalam repository harus sudah dipublikasikan pada project Firebase yang dipakai.
+
+Splash PWA berasal dari `src/assets/splash.png` dan CSS aplikasi; pengaturan `@capacitor/splash-screen` di `capacitor.config.ts` berlaku untuk build native Capacitor.
 
 - **Akses Data**: `ProdukService` dan `TransaksiService` mengonsumsi Firestore REST API melalui `HttpClient`, sedangkan `CartService` menampung keranjang sementara di perangkat.
 - **Local Storage**: `CartService` dan `PengaturanPage` memakai API `localStorage` browser untuk menyimpan keranjang dan preferensi tema.

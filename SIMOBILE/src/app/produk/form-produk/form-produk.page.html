@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button [defaultHref]="halamanProduk"></ion-back-button>
     </ion-buttons>
-    <ion-title>{{modeEdit ? 'Edit Produk' : 'Tambah Produk'}}</ion-title>
+    <ion-title>{{modeEdit ? 'Ubah Produk' : 'Tambah Produk'}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -19,7 +19,7 @@
         [(ngModel)]="new_nama">
       </ion-input>
     </ion-item>
-    <ion-text color="danger" *ngIf="errNama() != ''">
+    <ion-text color="danger" *ngIf="errNama() !== ''">
       <p class="pesan-error">{{errNama()}}</p>
     </ion-text>
 
@@ -28,7 +28,7 @@
         <ion-select-option *ngFor="let k of daftarKategori" [value]="k">{{k}}</ion-select-option>
       </ion-select>
     </ion-item>
-    <ion-text color="danger" *ngIf="errKategori() != ''">
+    <ion-text color="danger" *ngIf="errKategori() !== ''">
       <p class="pesan-error">{{errKategori()}}</p>
     </ion-text>
 
@@ -37,7 +37,7 @@
         [(ngModel)]="new_harga_beli">
       </ion-input>
     </ion-item>
-    <ion-text color="danger" *ngIf="errHargaBeli() != ''">
+    <ion-text color="danger" *ngIf="errHargaBeli() !== ''">
       <p class="pesan-error">{{errHargaBeli()}}</p>
     </ion-text>
 
@@ -46,7 +46,7 @@
         [(ngModel)]="new_harga_jual">
       </ion-input>
     </ion-item>
-    <ion-text color="danger" *ngIf="errHargaJual() != ''">
+    <ion-text color="danger" *ngIf="errHargaJual() !== ''">
       <p class="pesan-error">{{errHargaJual()}}</p>
     </ion-text>
 
@@ -61,7 +61,7 @@
       <ion-input type="number" label="Stok" labelPlacement="stacked" placeholder="Contoh: 50" [(ngModel)]="new_stok">
       </ion-input>
     </ion-item>
-    <ion-text color="danger" *ngIf="errStok() != ''">
+    <ion-text color="danger" *ngIf="errStok() !== ''">
       <p class="pesan-error">{{errStok()}}</p>
     </ion-text>
 

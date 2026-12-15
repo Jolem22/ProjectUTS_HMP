@@ -1,12 +1,20 @@
 import { Injectable } from '@angular/core';
 
+export interface DataToko {
+  nama: string;
+  latitude: number;
+  longitude: number;
+  alamat: string;
+  jam: string;
+}
+
 @Injectable({
     providedIn: 'root'
 })
 export class InfoLocation {
-    dataToko = [
+  dataToko: DataToko[] = [
     {
-      nama: 'Toko Sakonik ABC 1',
+      nama: 'Toko Sakatonik ABC 1',
       latitude: -7.237194,
       longitude: 112.740542,
       alamat: 'Surabaya, Jawa Timur',
@@ -21,7 +29,7 @@ export class InfoLocation {
     }
   ];
 
-  getDataToko() {
+  getDataToko(): DataToko[] {
     return this.dataToko;
   }
 }

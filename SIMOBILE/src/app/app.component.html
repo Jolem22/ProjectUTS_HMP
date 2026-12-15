@@ -3,48 +3,63 @@
     <img src="assets/splash.png" alt="SIMOBILE Logo" />
   </div>
 
-  <div class="offline-screen" *ngIf="!isOnline && !splashVisible && !isAuthenticated">
+  <div class="offline-screen" *ngIf="!isOnline && !isAuthenticated && !splashVisible">
     <div class="offline-content">
       <ion-icon name="cloud-offline-outline"></ion-icon>
 
       <h1>Tidak Ada Koneksi</h1>
 
-      <p>Huaduh! Sepertinya perangkatmu sedang tidak terhubung ke internet.</p>
+      <p>Perangkat tidak terhubung ke internet. Hubungkan kembali untuk masuk ke aplikasi.</p>
 
-      <ion-button (click)="checkConnection()" class="retry-button">Coba Lagi</ion-button>
+      <ion-button (click)="checkConnection()" class="retry-button">
+        Coba Lagi
+      </ion-button>
     </div>
   </div>
 
-  <ng-container *ngIf="isOnline || isAuthenticated">
+  <div *ngIf="isOnline || isAuthenticated">
     <ion-content *ngIf="!authReady" class="ion-padding ion-text-center">
       <ion-spinner></ion-spinner>
       <p>Memeriksa sesi login...</p>
     </ion-content>
 
-    <ion-content *ngIf="isOnline && authReady && !isAuthenticated" class="ion-padding" [fullscreen]="true">
+    <ion-content
+      *ngIf="authReady && !isAuthenticated"
+      class="ion-padding"
+      [fullscreen]="true"
+    >
       <ion-card>
         <ion-card-header>
           <ion-card-title>Login SIMOBILE</ion-card-title>
         </ion-card-header>
 
         <ion-card-content>
-          <ion-text color="warning" *ngIf="isOffline">
-            <p>Anda sedang offline. Hubungkan ke internet untuk login pertama kali.</p>
-          </ion-text>
-
           <ion-item>
-            <ion-input label="Username" labelPlacement="floating" [(ngModel)]="username"></ion-input>
+            <ion-input
+              label="Username"
+              labelPlacement="floating"
+              [(ngModel)]="username"
+            ></ion-input>
           </ion-item>
 
           <ion-item>
-            <ion-input label="Password" labelPlacement="floating" type="password" [(ngModel)]="password"></ion-input>
+            <ion-input
+              label="Password"
+              labelPlacement="floating"
+              type="password"
+              [(ngModel)]="password"
+            ></ion-input>
           </ion-item>
 
           <ion-text color="danger" *ngIf="errorMessage">
             <p>{{ errorMessage }}</p>
           </ion-text>
 
-          <ion-button expand="block" (click)="login()" [disabled]="loading || !username || !password">
+          <ion-button
+            expand="block"
+            (click)="login()"
+            [disabled]="loading || !username || !password"
+          >
             <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
             <span *ngIf="!loading">Login</span>
           </ion-button>
@@ -55,7 +70,7 @@
     <ion-menu *ngIf="isAuthenticated" auto-hide="true" contentId="main-content">
       <ion-header>
         <ion-toolbar>
-          <ion-title>Menu List</ion-title>
+          <ion-title>Daftar Menu</ion-title>
         </ion-toolbar>
       </ion-header>
       <ion-content class="ion-padding">
@@ -75,19 +90,22 @@
           <ion-menu-toggle>
             <ion-item routerLink="/location">
               <ion-icon name="location" slot="start"></ion-icon>
-              <ion-label>Location</ion-label>
+              <ion-label>Lokasi Cabang</ion-label>
             </ion-item>
           </ion-menu-toggle>
           <ion-menu-toggle>
             <ion-item routerLink="/logout">
               <ion-icon name="log-out-outline" slot="start"></ion-icon>
-              <ion-label>Logout</ion-label>
+              <ion-label>Keluar</ion-label>
             </ion-item>
           </ion-menu-toggle>
         </ion-list>
       </ion-content>
     </ion-menu>
-    <ion-router-outlet *ngIf="isAuthenticated" id="main-content"></ion-router-outlet>
+    <ion-router-outlet
+      *ngIf="isAuthenticated"
+      id="main-content"
+    ></ion-router-outlet>
     <ion-tabs *ngIf="isAuthenticated">
       <ion-tab-bar slot="bottom">
         <ion-tab-button tab="dashboard">
@@ -108,5 +126,5 @@
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
-  </ng-container>
+  </div>
 </ion-app>

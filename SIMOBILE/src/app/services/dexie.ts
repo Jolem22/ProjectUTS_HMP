@@ -19,8 +19,10 @@ export class DexieService extends Dexie {
     }
 
     async simpanCacheProduk(produks: Produk[]): Promise<void> {
-        await this.produkStore.clear();
-        await this.produkStore.bulkPut(produks);
+        await this.transaction('rw', this.produkStore, async () => {
+            await this.produkStore.clear();
+            await this.produkStore.bulkPut(produks);
+        });
     }
 
     async ambilCacheProduk(): Promise<Produk[]> {

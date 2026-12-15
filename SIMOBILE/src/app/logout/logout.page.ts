@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth';
 
@@ -8,14 +8,11 @@ import { AuthService } from '../services/auth';
   styleUrls: ['./logout.page.scss'],
   standalone: false,
 })
-export class LogoutPage implements OnInit {
+export class LogoutPage {
   errorMessage = '';
   loading = false;
 
   constructor(private authService: AuthService, private router: Router) { }
-
-  ngOnInit() {
-  }
 
   async logout() {
     this.loading = true;

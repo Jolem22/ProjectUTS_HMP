@@ -100,12 +100,12 @@ export class FormProdukPage {
       });
 
       if (image?.base64String) {
-        this.base64 = 'data:image/png;base64,' + image.base64String;
+        this.base64 = `data:image/${image.format};base64,${image.base64String}`;
         this.errorMessage = '';
         this.cdr.markForCheck();
       }
-    } catch (error: any) {
-      const msg = String(error?.message ?? '');
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : '';
       if (msg.toLowerCase().includes('denied') || msg.toLowerCase().includes('permission')) {
         this.errorMessage = 'Izin kamera ditolak. Aktifkan akses kamera di pengaturan browser/perangkat atau gunakan URL Gambar.';
       } else if (!msg.toLowerCase().includes('cancel')) {
@@ -209,10 +209,11 @@ export class FormProdukPage {
       this.produkService.uploadImage(cleanName, this.base64).subscribe({
         next: res => {
           if (res.result === 'success') {
-            this.new_gambar = uploadedUrl;
+            this.new_gambar = res.url || uploadedUrl;
+            this.base64 = '';
             this.simpanDataFirestore();
           } else {
-            this.errorMessage = 'Gagal mengunggah foto: ' + (res.error ?? 'Unknown error');
+            this.errorMessage = 'Gagal mengunggah foto: ' + (res.error ?? 'Kesalahan server tidak diketahui.');
             this.loading = false;
             this.cdr.markForCheck();
           }
@@ -226,7 +227,7 @@ export class FormProdukPage {
       return;
     }
 
-    if (this.imageType === 'Camera' && !this.base64 && !this.modeEdit) {
+    if (this.imageType === 'Camera' && !this.base64 && !this.new_gambar && !this.modeEdit) {
       this.errorMessage = 'Silakan ambil foto produk terlebih dahulu.';
       this.loading = false;
       return;
