@@ -68,10 +68,7 @@ export class AppComponent implements OnDestroy {
 
   checkConnection() {
     this.isOnline = navigator.onLine;
-
-    if (this.isOnline) {
-      window.location.reload();
-    }
+    this.cdr.markForCheck();
   }
 
   async login() {

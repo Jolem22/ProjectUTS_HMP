@@ -64,7 +64,7 @@ Endpoint `GET /transaksi/{id}` mengembalikan satu dokumen transaksi dengan `pela
 
 Model TypeScript `Pelanggan`, `ItemTransaksi`, dan `Transaksi` berada di `src/app/services/transaksi.ts`. Halaman detail mengambil data melalui `getTransaksiById(id).subscribe(...)` dan menampilkan `transaksi.pelanggan.nama` serta setiap `item.produk.nama` menggunakan `*ngFor`. Dokumen lama yang belum mempunyai `pelanggan` ditampilkan sebagai **Tidak dicatat**.
 
-Saat menguji, buka tab **Network** pada browser. Sesudah login, request ke `firestore.googleapis.com` harus mengembalikan respons berhasil. Tambah produk dan checkout, lalu refresh halaman untuk memastikan data tetap tersedia. Jika muncul `PERMISSION_DENIED`, periksa akun login dan aturan Firestore yang sudah dipublikasikan. Aplikasi membutuhkan koneksi untuk request REST; cache offline merupakan bagian tugas UAS yang terpisah.
+Saat menguji, buka tab **Network** pada browser. Sesudah login, request ke `firestore.googleapis.com` harus mengembalikan respons berhasil. Tambah produk dan checkout, lalu refresh halaman untuk memastikan data tetap tersedia. Jika muncul `PERMISSION_DENIED`, periksa akun login dan aturan Firestore yang sudah dipublikasikan. Request REST membutuhkan koneksi; saat offline, daftar produk terakhir ditampilkan dari cache IndexedDB (lihat bagian Tambahan UAS).
 
 ### Layanan unggah foto kamera
 
