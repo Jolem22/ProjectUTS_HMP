@@ -29,12 +29,12 @@
                 "output": "/"
               },
               {
-                "glob": " **/*",
+                "glob": "**/*",
                 "input": "src/assets",
                 "output": "assets"
               },
               {
-                "glob": " **/*.svg",
+                "glob": "**/*.svg",
                 "input": "node_modules/ionicons/dist/ionicons/svg",
                 "output": "./svg"
               },
