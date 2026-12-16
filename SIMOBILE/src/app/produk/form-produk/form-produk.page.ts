@@ -92,6 +92,17 @@ export class FormProdukPage {
   }
 
   async ambilFoto() {
+    if (navigator.permissions && navigator.permissions.query) {
+      try {
+        const status = await navigator.permissions.query({ name: 'camera' as PermissionName });
+        if (status.state === 'denied') {
+          this.errorMessage = 'Izin kamera ditolak. Aktifkan akses kamera di pengaturan browser/perangkat atau gunakan URL Gambar.';
+          this.cdr.markForCheck();
+          return;
+        }
+      } catch {
+      }
+    }
     try {
       const image = await Camera.getPhoto({
         quality: 60,
