@@ -1,4 +1,6 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, Subscription } from 'rxjs';
 import { onAuthStateChanged, Unsubscribe } from 'firebase/auth';
 import { AuthService } from './services/auth';
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
@@ -9,7 +11,7 @@ import { defineCustomElements } from '@ionic/pwa-elements/loader';
   styleUrls: ['app.component.scss'],
   standalone: false,
 })
-export class AppComponent implements OnInit, OnDestroy {
+export class AppComponent implements OnDestroy {
   username = 'kasir';
   password = '';
   isAuthenticated = false;
@@ -17,27 +19,28 @@ export class AppComponent implements OnInit, OnDestroy {
   loading = false;
   errorMessage = '';
   isOnline = navigator.onLine;
-  isOffline = !navigator.onLine;
   splashVisible = true;
+  currentUrl = '';
   private readonly splashStartTime = Date.now();
   private splashTimer?: ReturnType<typeof setTimeout>;
   private unsubscribe: Unsubscribe;
-  private handleOnline = () => {
+  private routerSubscription: Subscription;
+
+   private handleOnline = () => {
     this.isOnline = true;
-    this.isOffline = false;
     this.cdr.detectChanges();
     console.log('Internet terhubung');
   };
 
   private handleOffline = () => {
     this.isOnline = false;
-    this.isOffline = true;
     this.cdr.detectChanges();
     console.log('Internet terputus');
   };
 
   constructor(
     private authService: AuthService,
+    private router: Router,
     private cdr: ChangeDetectorRef
   ) {
     document.body.classList.toggle(
@@ -45,22 +48,20 @@ export class AppComponent implements OnInit, OnDestroy {
       (localStorage.getItem('app_dark_mode') ?? '') === 'true'
     );
 
+    this.currentUrl = this.router.url;
+    this.routerSubscription = this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe((event) => {
+        this.currentUrl = (event as NavigationEnd).urlAfterRedirects;
+        this.cdr.markForCheck();
+      });
+
     window.addEventListener('online', this.handleOnline);
     window.addEventListener('offline', this.handleOffline);
 
     this.unsubscribe = onAuthStateChanged(this.authService.auth, (user) => {
       const firstAuthCheck = !this.authReady;
-
-      if (user) {
-        this.isAuthenticated = true;
-        localStorage.setItem('simobile_logged_in', 'true');
-      } else if (!navigator.onLine && localStorage.getItem('simobile_logged_in') === 'true') {
-        this.isAuthenticated = true;
-      } else {
-        this.isAuthenticated = false;
-        localStorage.removeItem('simobile_logged_in');
-      }
-
+      this.isAuthenticated = !!user;
       this.authReady = true;
 
       if (firstAuthCheck) {
@@ -80,10 +81,21 @@ export class AppComponent implements OnInit, OnDestroy {
 
   checkConnection() {
     this.isOnline = navigator.onLine;
+    this.cdr.markForCheck();
+  }
 
-    if (this.isOnline) {
-      window.location.reload();
+  tampilLayarOffline(): boolean {
+    if (this.splashVisible || this.isOnline) {
+      return false;
     }
+    if (!this.isAuthenticated) {
+      return true;
+    }
+    return this.currentUrl.split('?')[0] !== '/produk';
+  }
+
+  bukaProduk() {
+    this.router.navigateByUrl('/produk');
   }
 
   async login() {
@@ -91,7 +103,6 @@ export class AppComponent implements OnInit, OnDestroy {
     this.errorMessage = '';
     try {
       await this.authService.login(this.username, this.password);
-      localStorage.setItem('simobile_logged_in', 'true');
       this.password = '';
     } catch {
       this.errorMessage = 'Login gagal. Periksa username dan password.';
@@ -101,12 +112,10 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnInit() {
-  }
-
   ngOnDestroy() {
     window.removeEventListener('online', this.handleOnline);
     window.removeEventListener('offline', this.handleOffline);
+    this.routerSubscription.unsubscribe();
     this.unsubscribe();
   }
 }
