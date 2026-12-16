@@ -34,8 +34,17 @@ export class LocationPage implements OnDestroy {
       attribution: '&copy; OpenStreetMap contributors',
     }).addTo(this.map);
 
+    const icon = L.icon({
+      iconUrl: new URL('assets/leaflet/marker-icon.png', document.baseURI).href,
+      iconRetinaUrl: new URL('assets/leaflet/marker-icon-2x.png', document.baseURI).href,
+      shadowUrl: new URL('assets/leaflet/marker-shadow.png', document.baseURI).href,
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      shadowSize: [41, 41],
+    });
+
     for (const toko of dataToko) {
-      L.marker([toko.latitude, toko.longitude])
+      L.marker([toko.latitude, toko.longitude], { icon })
         .addTo(this.map)
         .on('click', () => this.tampilkanInfoToko(toko));
     }
