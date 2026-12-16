@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
 import * as L from 'leaflet';
 import { DataToko, InfoLocation } from '../services/info-location';
 
@@ -14,7 +14,7 @@ export class LocationPage implements OnDestroy {
   judulToko = '';
   informasiToko = '';
 
-  constructor(private infoLocation: InfoLocation) {}
+  constructor(private infoLocation: InfoLocation, private cdr: ChangeDetectorRef) { }
 
   ionViewDidEnter() {
     if (this.map) {
@@ -57,6 +57,7 @@ export class LocationPage implements OnDestroy {
       `Jam Operasional: ${toko.jam}`;
 
     this.isAlertOpen = true;
+    this.cdr.detectChanges();
   }
 
   ngOnDestroy() {
