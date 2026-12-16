@@ -23,14 +23,18 @@
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
-              "public",
               {
                 "glob": "**/*",
+                "input": "public",
+                "output": "/"
+              },
+              {
+                "glob": " **/*",
                 "input": "src/assets",
                 "output": "assets"
               },
               {
-                "glob": "**/*.svg",
+                "glob": " **/*.svg",
                 "input": "node_modules/ionicons/dist/ionicons/svg",
                 "output": "./svg"
               },
@@ -38,11 +42,6 @@
                 "glob": "marker-*.png",
                 "input": "node_modules/leaflet/dist/images",
                 "output": "/assets/leaflet/"
-              },
-              {
-                "glob": "marker-*.png",
-                "input": "node_modules/leaflet/dist/images",
-                "output": "/"
               }
             ],
             "styles": [
