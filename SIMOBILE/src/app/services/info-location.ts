@@ -9,7 +9,7 @@ export interface DataToko {
 }
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class InfoLocation {
   dataToko: DataToko[] = [
@@ -17,14 +17,14 @@ export class InfoLocation {
       nama: 'Toko Sakatonik ABC 1',
       latitude: -7.237194,
       longitude: 112.740542,
-      alamat: 'Surabaya, Jawa Timur',
+      alamat: 'Jl. Kembang Jepun Surabaya, Jawa Timur',
       jam: '08.00 - 21.00 WIB'
     },
     {
       nama: 'Toko Sakatonik ABC 2',
       latitude: -7.320808,
       longitude: 112.763605,
-      alamat: 'Surabaya, Jawa Timur',
+      alamat: 'Jl. Tenggilis Mejoyo Surabaya, Jawa Timur',
       jam: '09.00 - 22.00 WIB'
     }
   ];

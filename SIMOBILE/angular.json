@@ -23,7 +23,11 @@
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
-              "public",
+              {
+                "glob": "**/*",
+                "input": "public",
+                "output": "/"
+              },
               {
                 "glob": "**/*",
                 "input": "src/assets",
@@ -38,11 +42,6 @@
                 "glob": "marker-*.png",
                 "input": "node_modules/leaflet/dist/images",
                 "output": "/assets/leaflet/"
-              },
-              {
-                "glob": "marker-*.png",
-                "input": "node_modules/leaflet/dist/images",
-                "output": "/"
               }
             ],
             "styles": [
